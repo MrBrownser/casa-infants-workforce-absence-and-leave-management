@@ -259,7 +259,8 @@ restore it is `docs/operations.md`. In short:
   `NEXT_PUBLIC_SENTRY_DSN`.
 - Clerk: for now a **separate application on a development instance** (no domain yet; a
   production instance needs one, `*.vercel.app` is not allowed). Sign-in with **email code**, no
-  passwords; sign-up **Restricted** (invitation only); `publicMetadata.role = "director"` on each
+  passwords, and **email link off** (on a development instance links fail with "invalid for this
+  device" on iOS; see `docs/operations.md` → Incidents); sign-up **Restricted** (invitation only); `publicMetadata.role = "director"` on each
   invited account.
 - Supabase: turn the **Data API off**. Every table also has Row Level Security on with no
   policies (migration `enable_rls`), so the Data API could read nothing anyway; the app connects
