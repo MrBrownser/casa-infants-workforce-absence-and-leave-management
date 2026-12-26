@@ -238,33 +238,35 @@ person).
 ## 9. Public holidays
 
 Catalonia plus Barcelona's local holidays, as in the `FESTIUS` tab. Each holiday has three
-shifts to cover: the night before, the day and the night after. 2026:
+shifts to cover: the night before, the day and the night after.
 
-| Date | Holiday |
-|---|---|
-| 01/01 | Cap d'Any |
-| 06/01 | Reis |
-| 03/04 | Divendres Sant |
-| 06/04 | Dilluns de Pasqua |
-| 01/05 | Festa del Treball |
-| 25/05 | Segona Pasqua (local) |
-| 24/06 | Sant Joan |
-| 15/08 | L'Assumpció |
-| 11/09 | Diada |
-| 24/09 | La Mercè (local) |
-| 12/10 | Festa Nacional d'Espanya |
-| 08/12 | La Puríssima |
-| 25/12 | Nadal |
-| 26/12 | Sant Esteve |
+| Holiday | 2026 | 2027 |
+|---|---|---|
+| Cap d'Any | 01/01 | 01/01 |
+| Reis | 06/01 | 06/01 |
+| Divendres Sant | 03/04 | 26/03 |
+| Dilluns de Pasqua | 06/04 | 29/03 |
+| Festa del Treball | 01/05 | 01/05 |
+| Segona Pasqua (local) | 25/05 | 17/05 |
+| Sant Joan | 24/06 | 24/06 |
+| L'Assumpció | 15/08 | Sunday |
+| Diada | 11/09 | 11/09 |
+| La Mercè (local) | 24/09 | 24/09 |
+| Festa Nacional d'Espanya | 12/10 | 12/10 |
+| Tots Sants | Sunday | 01/11 |
+| Constitució | Sunday | 06/12 |
+| La Puríssima | 08/12 | 08/12 |
+| Nadal | 25/12 | 25/12 |
+| Sant Esteve | 26/12 | Sunday |
 
-**(open)** 2027: take it from the official Generalitat and Barcelona calendars when they are
-published. The holiday rota (who covers each holiday, fairly spread: "3 festius EN, 2 festius
-ET…") is not prototyped yet.
+Both years are coded in `src/lib/holidays.ts` (SPEC-004 warns when an AP falls on one). Each list has
+the 14 days off of the official calendars, as FPOL32 §2 says (12 of Catalonia and 2 local of
+Barcelona). A holiday that falls on a Sunday is not moved, so it is left out (confirmed by the
+product owner for 2026). Sources for 2027: Ordre EMT/52/2026 (DOGC 9637, 1 April 2026) and
+Barcelona's Decret d'Alcaldia of 4 June 2026.
 
-2026 is coded in `src/lib/holidays.ts` (SPEC-004 warns when an AP falls on one). The list has the
-14 days off of the official calendars, as FPOL32 §2 says (12 of Catalonia and 2 local of
-Barcelona). Tots Sants (01/11) and Constitució (06/12) fall on a Sunday in 2026 and are not moved,
-so they are not in it (confirmed by the product owner).
+The holiday rota (who covers each holiday, fairly spread: "3 festius EN, 2 festius ET…") is not
+prototyped yet.
 
 ## 10. Conventions that come from the director
 
@@ -303,8 +305,7 @@ leave) belong to the person; rota changes and day notes belong to a House.
 - **Vacances, next steps**: her feedback on the first version, then locking the plan before 15 February
   2027. Joining an AP recuperable to a vacation (FPOL32 §2) is not checked yet.
 - **Detailed review of El mes** with the director before SPEC-005. It is where most of the value is.
-- Open questions from §§3 to 9 (real schedules, two-period splits, who covers, holidays of 2027,
-  returned hours).
+- Open questions from §§3 to 9 (real schedules, two-period splits, who covers, returned hours).
 
 ## 13. FASI instruction FPOL32 (summary)
 
