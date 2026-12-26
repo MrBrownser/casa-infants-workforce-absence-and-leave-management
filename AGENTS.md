@@ -75,7 +75,8 @@ See `README.md` for setup.
 - `public/prototypes/`: static HTML prototypes with fictional data for the director's feedback
   (not part of the app; see its README).
 - `src/components/team/`: Equip UI. `src/components/saldos/`: Saldos UI. `src/components/vacances/`: Vacances UI. `src/components/callout.tsx`: error, warning and success messages with an icon. `src/components/undo-toast.tsx`: "Desfés" toast (portalled, so it stays reachable over an open Sheet). `src/components/field.tsx`, `duration-input.tsx`,
-  `date-input.tsx`: form primitives.
+  `date-input.tsx`: form primitives. `DateInput` is typed or picked from `month-calendar.tsx`. *Why:* a native date input
+  follows the browser language, not `dd/mm/aaaa`.
 - `src/components/sheet.tsx`: the app's panel, wrapping the shadcn Drawer (`src/components/ui/drawer.tsx`, Base UI). App code uses `Sheet`, not the Drawer directly. *Why:* `Sheet` opens from the right on desktop and from the bottom on mobile, and always renders a title.
 - `src/components/dialog.tsx`: the app's dialog for short forms, wrapping the shadcn Dialog
   (`src/components/ui/dialog.tsx`, Base UI): centred on desktop, a bottom sheet on mobile. Use

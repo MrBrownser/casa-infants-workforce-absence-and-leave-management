@@ -1,25 +1,77 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DateInput } from './date-input';
 
-function Harness() {
-  const [value, setValue] = useState('');
+const onBlur = vi.fn();
+
+function Harness({ initial = '' }: Readonly<{ initial?: string }>) {
+  const [value, setValue] = useState(initial);
   return (
     <>
-      <label htmlFor="d">Des del</label>
-      <DateInput id="d" value={value} onChange={setValue} />
+      <label htmlFor="d">Primer dia</label>
+      <DateInput id="d" label="Primer dia" value={value} onChange={setValue} onBlur={onBlur} min="2027-01-01" max="2028-01-31" openOn="2027-08-01" />
     </>
   );
 }
 
+const field = () => screen.getByLabelText('Primer dia', { selector: 'input' });
+const openCalendar = () => userEvent.click(screen.getByRole('button', { name: 'Primer dia: obre el calendari' }));
+
+afterEach(() => {
+  onBlur.mockClear();
+  vi.unstubAllGlobals();
+});
+
 describe('DateInput', () => {
   it('writes dd/mm/aaaa while typing digits', async () => {
     render(<Harness />);
-    const input = screen.getByLabelText('Des del');
-    expect(input).toHaveAttribute('placeholder', 'dd/mm/aaaa');
-    await userEvent.type(input, '01072026');
-    expect(input).toHaveValue('01/07/2026');
+    expect(field()).toHaveAttribute('placeholder', 'dd/mm/aaaa');
+    await userEvent.type(field(), '01072027');
+    expect(field()).toHaveValue('01/07/2027');
+    expect(screen.queryByRole('grid')).not.toBeInTheDocument();
+  });
+
+  it('picks a day from the calendar, closes it and reports the blur once', async () => {
+    render(<Harness />);
+    await openCalendar();
+    expect(await screen.findByRole('grid', { name: 'agost 2027' })).toBeInTheDocument();
+    expect(onBlur).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole('button', { name: /^dilluns, 9 d.agost/ }));
+    expect(field()).toHaveValue('09/08/2027');
+    await waitFor(() => expect(screen.queryByRole('grid')).not.toBeInTheDocument());
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+
+  it('changes month and year within the limits', async () => {
+    render(<Harness initial="31/12/2027" />);
+    await openCalendar();
+    await screen.findByRole('grid', { name: 'desembre 2027' });
+    await userEvent.click(screen.getByRole('button', { name: 'Mes següent' }));
+    expect(screen.getByRole('grid', { name: 'gener 2028' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mes següent' })).toBeDisabled();
+    expect(within(screen.getByLabelText('Mes')).getAllByRole('option')).toHaveLength(1);
+    await userEvent.selectOptions(screen.getByLabelText('Any'), '2027');
+    await userEvent.selectOptions(screen.getByLabelText('Mes'), 'febrer');
+    expect(screen.getByRole('grid', { name: 'febrer 2027' })).toBeInTheDocument();
+  });
+
+  it('works with the keyboard', async () => {
+    render(<Harness initial="30/08/2027" />);
+    await openCalendar();
+    await waitFor(() => expect(screen.getByRole('button', { name: /^dilluns, 30 / })).toHaveFocus());
+    await userEvent.keyboard('{ArrowDown}');
+    expect(screen.getByRole('grid', { name: 'setembre 2027' })).toBeInTheDocument();
+    await userEvent.keyboard('{ArrowRight}{Enter}');
+    expect(field()).toHaveValue('07/09/2027');
+  });
+
+  it('opens the calendar from the whole field on touch screens, without the keyboard', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }));
+    render(<Harness />);
+    expect(field()).toHaveAttribute('inputmode', 'none');
+    await userEvent.click(field());
+    expect(await screen.findByRole('grid')).toBeInTheDocument();
   });
 });
