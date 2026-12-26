@@ -14,7 +14,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { addDays, formatDateDdMmYyyy, parseDateDdMmYyyy } from '@/lib/dates';
 import type { HouseSlug } from '@/lib/houses';
 import { addVacationSchema } from '@/lib/vacation-schemas';
-import { checkPeriod, periodDays, type VacationPeriod, type VacationRow, type VacationStatus } from '@/lib/vacations';
+import { checkPeriod, periodDays, vacationWindow, type VacationPeriod, type VacationRow, type VacationStatus } from '@/lib/vacations';
 
 type FormInput = z.input<typeof addVacationSchema>;
 type FormOutput = z.output<typeof addVacationSchema>;
@@ -61,6 +61,7 @@ export function PeriodForm({
   const startsOn = parseDateDdMmYyyy(startText);
   const endsOn = parseDateDdMmYyyy(endText);
   const check = startsOn && endsOn ? checkPeriod(rows, { personId, periodId: period?.id ?? null, year, startsOn, endsOn }) : null;
+  const { first, last } = vacationWindow(year);
   const accepted = period?.status === 'accepted';
   const rest = row ? row.leftDays + (period ? periodDays(period) : 0) : 0;
   const lengths = [
@@ -135,6 +136,10 @@ export function PeriodForm({
                 render={({ field }) => (
                   <DateInput
                     id={`vacation-${name}`}
+                    label={name === 'startsOn' ? 'Primer dia' : 'Últim dia'}
+                    min={name === 'endsOn' && startsOn && startsOn >= first && startsOn <= last ? startsOn : first}
+                    max={last}
+                    openOn={name === 'endsOn' ? startsOn : null}
                     data-autofocus={initialPersonId && !period && name === 'startsOn' ? true : undefined}
                     disabled={accepted}
                     value={field.value}

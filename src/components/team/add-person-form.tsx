@@ -41,6 +41,7 @@ export function AddPersonForm({ houseSlug, seat, onDone }: Readonly<{ houseSlug:
           render={({ field }) => (
             <DateInput
               id="add-started-on"
+              label="A la casa des del"
               value={field.value}
               onChange={field.onChange}
               onBlur={field.onBlur}

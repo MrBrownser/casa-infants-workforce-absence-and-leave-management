@@ -1,27 +1,12 @@
 'use client';
 
-import { useRef, useSyncExternalStore } from 'react';
+import { useRef } from 'react';
 import { X } from 'lucide-react';
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
+import { useMediaQuery } from '@/components/use-media-query';
 
 const DESKTOP = '(min-width: 768px)';
-
-function subscribe(onChange: () => void) {
-  if (typeof window.matchMedia !== 'function') return () => {};
-  const query = window.matchMedia(DESKTOP);
-  query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
-}
-
-/** Desktop opens the sheet from the right; mobile from the bottom (DESIGN.md: no sidebar, bottom sheets). */
-function useIsDesktop() {
-  return useSyncExternalStore(
-    subscribe,
-    () => typeof window.matchMedia !== 'function' || window.matchMedia(DESKTOP).matches,
-    () => true,
-  );
-}
 
 /**
  * The app's panel: the shadcn Drawer (Base UI) from the right on desktop and
@@ -46,7 +31,8 @@ export function Sheet({
   description?: string;
   children: React.ReactNode;
 }>) {
-  const desktop = useIsDesktop();
+  // Desktop opens the sheet from the right, mobile from the bottom (DESIGN.md).
+  const desktop = useMediaQuery(DESKTOP, true);
   const popupRef = useRef<HTMLDivElement>(null);
 
   return (
