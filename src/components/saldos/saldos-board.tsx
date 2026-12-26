@@ -28,9 +28,10 @@ type DialogState = { open: boolean; personId: string | null; key: number };
 export function SaldosBoard({
   houseSlug,
   houseName,
+  years,
   view,
   personId,
-}: Readonly<{ houseSlug: HouseSlug; houseName: string; view: SaldosView; personId: string | null }>) {
+}: Readonly<{ houseSlug: HouseSlug; houseName: string; years: readonly number[]; view: SaldosView; personId: string | null }>) {
   const [oweOnly, setOweOnly] = useState(false);
   const [query, setQuery] = useState('');
   const [toast, setToast] = useState<ToastMessage | null>(null);
@@ -80,7 +81,7 @@ export function SaldosBoard({
           <p className="max-w-prose text-muted-foreground">Vacances i hores d&apos;AP de cada persona.</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <YearSwitcher year={view.year} hrefOf={(year) => saldosHref(houseSlug, year)} />
+          <YearSwitcher years={years} year={view.year} hrefOf={(year) => saldosHref(houseSlug, year)} />
           <Button type="button" onClick={() => openDialog(null)}>
             <Plus aria-hidden="true" />
             Apuntar AP

@@ -101,13 +101,14 @@ function BalancesForm({ houseSlug, details }: Readonly<{ houseSlug: HouseSlug; d
 export function BalancesSection({
   houseSlug,
   details,
-}: Readonly<{ houseSlug: HouseSlug; details: PersonDetails }>) {
+  years,
+}: Readonly<{ houseSlug: HouseSlug; details: PersonDetails; years: readonly number[] }>) {
   const { person, year, balances, stored } = details;
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="text-[0.9375rem]">Saldos d&apos;inici d&apos;any</h3>
-        <YearSwitcher year={year} hrefOf={(y) => personHref(houseSlug, person.id, y)} />
+        <YearSwitcher years={years} year={year} hrefOf={(y) => personHref(houseSlug, person.id, y)} />
       </div>
       <dl className="grid grid-cols-3 gap-2">
         <Tile label="Vacances" value={`${balances.vacationDays} dies`} />

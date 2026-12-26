@@ -23,10 +23,12 @@ function SheetSection({ title, children }: Readonly<{ title: string; children: R
 export function PersonSheet({
   houseSlug,
   details,
+  years,
   vacantSeats,
 }: Readonly<{
   houseSlug: HouseSlug;
   details: PersonDetails;
+  years: readonly number[];
   vacantSeats: readonly SeatOption[];
 }>) {
   const router = useRouter();
@@ -46,7 +48,7 @@ export function PersonSheet({
       onClosed={() => router.push(`/${houseSlug}/team`, { scroll: false })}
       title={person.fullName} description={describePerson(person)}>
       <div className="flex flex-col gap-8">
-        <BalancesSection houseSlug={houseSlug} details={details} />
+        <BalancesSection houseSlug={houseSlug} details={details} years={years} />
         <SheetSection title="Nom">
           <RenameForm key={person.id} houseSlug={houseSlug} personId={person.id} fullName={person.fullName} />
         </SheetSection>

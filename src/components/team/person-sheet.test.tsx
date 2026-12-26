@@ -43,7 +43,7 @@ async function openSheet(ui: React.ReactElement) {
 
 describe('PersonSheet', () => {
   it('describes the person and closes back to the team page', async () => {
-    await openSheet(<PersonSheet houseSlug="paulo-freire" details={details()} vacantSeats={vacant} />);
+    await openSheet(<PersonSheet houseSlug="paulo-freire" years={[2027]} details={details()} vacantSeats={vacant} />);
     expect(screen.getByRole('dialog', { name: 'Roger Beltrán Camps' })).toBeInTheDocument();
     expect(screen.getByText('Paulo Freire · Educadora de tardes · des del 01/09/2025')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Tanca' }));
@@ -52,7 +52,7 @@ describe('PersonSheet', () => {
   });
 
   it('renames keeping the same person', async () => {
-    await openSheet(<PersonSheet houseSlug="paulo-freire" details={details()} vacantSeats={vacant} />);
+    await openSheet(<PersonSheet houseSlug="paulo-freire" years={[2027]} details={details()} vacantSeats={vacant} />);
     const name = screen.getByLabelText('Nom complet');
     await userEvent.clear(name);
     await userEvent.type(name, 'Roger Beltran Camps');
@@ -62,7 +62,7 @@ describe('PersonSheet', () => {
   });
 
   it('keeps "Desat." when the new name comes back from the server', async () => {
-    const { rerender } = await openSheet(<PersonSheet houseSlug="paulo-freire" details={details()} vacantSeats={vacant} />);
+    const { rerender } = await openSheet(<PersonSheet houseSlug="paulo-freire" years={[2027]} details={details()} vacantSeats={vacant} />);
     const name = screen.getByLabelText('Nom complet');
     await userEvent.clear(name);
     await userEvent.type(name, 'Roger Beltran Camps');
@@ -70,14 +70,14 @@ describe('PersonSheet', () => {
     expect(await screen.findByText('Desat.')).toBeInTheDocument();
     const renamed = details();
     renamed.person = { ...renamed.person, fullName: 'Roger Beltran Camps' };
-    rerender(<PersonSheet houseSlug="paulo-freire" details={renamed} vacantSeats={vacant} />);
+    rerender(<PersonSheet houseSlug="paulo-freire" years={[2027]} details={renamed} vacantSeats={vacant} />);
     expect(screen.getByText('Desat.')).toBeInTheDocument();
     expect(screen.getByLabelText('Nom complet')).toHaveValue('Roger Beltran Camps');
   });
 
   it('keeps the name and shows the error when renaming fails', async () => {
     vi.mocked(renamePersonAction).mockResolvedValueOnce({ ok: false, message: "Aquesta persona no és d'aquesta casa." });
-    await openSheet(<PersonSheet houseSlug="paulo-freire" details={details()} vacantSeats={vacant} />);
+    await openSheet(<PersonSheet houseSlug="paulo-freire" years={[2027]} details={details()} vacantSeats={vacant} />);
     const name = screen.getByLabelText('Nom complet');
     await userEvent.type(name, ' Jr');
     await userEvent.click(screen.getByRole('button', { name: 'Desa el nom' }));
@@ -86,7 +86,7 @@ describe('PersonSheet', () => {
   });
 
   it('rejects a blank name without calling the server', async () => {
-    await openSheet(<PersonSheet houseSlug="paulo-freire" details={details()} vacantSeats={vacant} />);
+    await openSheet(<PersonSheet houseSlug="paulo-freire" years={[2027]} details={details()} vacantSeats={vacant} />);
     await userEvent.clear(screen.getByLabelText('Nom complet'));
     await userEvent.click(screen.getByRole('button', { name: 'Desa el nom' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Escriu el nom complet.');
@@ -94,14 +94,14 @@ describe('PersonSheet', () => {
   });
 
   it('moves an active person to a vacant seat', async () => {
-    await openSheet(<PersonSheet houseSlug="paulo-freire" details={details()} vacantSeats={vacant} />);
+    await openSheet(<PersonSheet houseSlug="paulo-freire" years={[2027]} details={details()} vacantSeats={vacant} />);
     await userEvent.selectOptions(screen.getByLabelText('Lloc vacant'), 'carme-aymerich:et:1');
     await userEvent.click(screen.getByRole('button', { name: 'Mou' }));
     expect(movePersonAction).toHaveBeenCalledWith('paulo-freire', { personId: ID, seat: 'carme-aymerich:et:1' });
   });
 
   it('clears the choice and confirms after a move', async () => {
-    await openSheet(<PersonSheet houseSlug="paulo-freire" details={details()} vacantSeats={vacant} />);
+    await openSheet(<PersonSheet houseSlug="paulo-freire" years={[2027]} details={details()} vacantSeats={vacant} />);
     const select = screen.getByLabelText('Lloc vacant');
     await userEvent.selectOptions(select, 'paulo-freire:ct:1');
     await userEvent.click(screen.getByRole('button', { name: 'Mou' }));
@@ -112,7 +112,7 @@ describe('PersonSheet', () => {
   });
 
   it('asks before moving someone to former members', async () => {
-    await openSheet(<PersonSheet houseSlug="paulo-freire" details={details()} vacantSeats={vacant} />);
+    await openSheet(<PersonSheet houseSlug="paulo-freire" years={[2027]} details={details()} vacantSeats={vacant} />);
     await userEvent.click(screen.getByRole('button', { name: 'Passa a antics membres' }));
     expect(deactivatePersonAction).not.toHaveBeenCalled();
     const confirm = screen.getByRole('group', { name: 'Confirmació' });
@@ -122,7 +122,7 @@ describe('PersonSheet', () => {
   });
 
   it('offers to reactivate an inactive person instead of moving them', async () => {
-    await openSheet(<PersonSheet houseSlug="paulo-freire" details={details(false)} vacantSeats={vacant} />);
+    await openSheet(<PersonSheet houseSlug="paulo-freire" years={[2027]} details={details(false)} vacantSeats={vacant} />);
     expect(screen.queryByRole('button', { name: 'Mou' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Passa a antics membres' })).toBeNull();
     await userEvent.selectOptions(screen.getByLabelText('Lloc vacant'), 'paulo-freire:ct:1');
@@ -131,7 +131,7 @@ describe('PersonSheet', () => {
   });
 
   it('uses copy that fits any person, not only women', async () => {
-    await openSheet(<PersonSheet houseSlug="paulo-freire" details={details()} vacantSeats={vacant} />);
+    await openSheet(<PersonSheet houseSlug="paulo-freire" years={[2027]} details={details()} vacantSeats={vacant} />);
     await userEvent.click(screen.getByRole('button', { name: 'Passa a antics membres' }));
     const text = screen.getByRole('dialog').textContent ?? '';
     expect(text).not.toMatch(/Mou-la|la pots/);
@@ -139,7 +139,7 @@ describe('PersonSheet', () => {
   });
 
   it('says so when there is no vacant seat', async () => {
-    await openSheet(<PersonSheet houseSlug="paulo-freire" details={details()} vacantSeats={[]} />);
+    await openSheet(<PersonSheet houseSlug="paulo-freire" years={[2027]} details={details()} vacantSeats={[]} />);
     expect(screen.getByText('No hi ha cap lloc vacant.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Mou' })).toBeNull();
   });

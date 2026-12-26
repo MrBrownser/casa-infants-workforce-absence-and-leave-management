@@ -8,9 +8,9 @@ See `brainstorm.md`. The staging database already holds real people, balances an
 - **D2. Rules in one module.** `src/lib/vacations.ts` computes warnings for the page and the live form. The server checks only the dates, so no lock is needed: there is no limit two saves could break.
 - **D3. Accepted periods do not move.** `updateVacation` refuses new dates for a period that stays accepted, in the `UPDATE` condition itself.
 - **D4. Honey.** A week with a coincidence is honey while one of its requests waits for a decision and uses the warning tokens once all are accepted.
-- **D5. Years.** `YEARS` in `src/lib/years.ts`; `?year=` outside it falls back to a shown year.
+- **D5. Years.** `YEARS` in `src/lib/years.ts` plus the years with data of the House (`src/server/years-store.ts`); any other `?year=` falls back to 2027.
 
 ## Risks
 
-- Data saved under 2026 is no longer visible (it stays in the database). Check staging for it before promoting.
+- Anything saved under 2026 does not show when a page opens; the switcher appears so the director can find it.
 - Previews share the dev database and never migrate: Vacances and Saldos fail on a preview until the change is merged into `dev`.

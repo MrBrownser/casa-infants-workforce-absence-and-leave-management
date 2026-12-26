@@ -171,8 +171,12 @@ The Saldos page of a House (`/<house>/saldos`) SHALL show, for one year, every a
 - **THEN** Saldos shows "14 acceptats · en queden 17"
 
 ### Requirement: Years shown
-The pages with yearly data SHALL offer only the years listed in code, 2027 for now. They SHALL open the current year in Europe/Madrid when it is listed and otherwise the latest listed year. The year switcher MUST be hidden while only one year is listed and otherwise MUST keep the choice in the URL. Data of other years MUST stay in the database.
+The pages with yearly data SHALL offer the years listed in code, 2027 for now, plus any other year with saved opening balances, APs or vacations of a person of that House or of a shared post. They SHALL open the current year in Europe/Madrid when it is listed in code and otherwise the latest listed year; a year offered only because it holds data MUST NOT open by default. The year switcher MUST be hidden while only one year is offered and otherwise MUST keep the choice in the URL. Data of other years MUST stay in the database.
 
 #### Scenario: Only 2027
-- **WHEN** the director opens Saldos in December 2026, or with `?year=2026`
+- **WHEN** the director opens Saldos in December 2026, or with `?year=2026`, and nothing is saved for another year
 - **THEN** the page shows 2027 and no year switcher
+
+#### Scenario: Data saved in 2026
+- **WHEN** a person of the House has an AP counted toward 2026 and the director opens Saldos
+- **THEN** the page shows 2027 with a year switcher offering 2026 and 2027

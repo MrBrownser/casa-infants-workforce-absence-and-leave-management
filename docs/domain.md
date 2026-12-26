@@ -27,7 +27,7 @@ prototypes do until the director says otherwise.
 - She works **one House at a time** (her answer), switching with the House switcher.
 - She is new in the post: the current spreadsheet was filled in by the previous director, and
   its 2026 balances cannot be fully explained. **She starts clean in the app on 1 January 2027**:
-  the app shows only 2027 (`src/lib/years.ts`; add a year there when she needs it);
+  the app opens in 2027 and offers another year only when it holds data (`src/lib/years.ts`);
   no 2026 data is imported; she enters her team in Equip and the 2027 opening balances (carried
   days and surplus at the 2026 close) by hand. Before that she tests on the dev deployment
   (fictional data) and in production with her real team (FASI signed off GDPR, #16).

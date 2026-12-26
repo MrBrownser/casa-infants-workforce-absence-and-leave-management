@@ -5,6 +5,7 @@ import { todayInMadrid } from '@/lib/dates';
 import { findHouseBySlug } from '@/lib/houses';
 import { pickYear } from '@/lib/years';
 import { getVacations } from '@/server/vacances';
+import { getShownYears } from '@/server/years';
 
 /** `?year=<yyyy>` picks the year among those the app shows (src/lib/years.ts). */
 export async function VacancesContent({
@@ -20,6 +21,7 @@ export async function VacancesContent({
   if (!house) notFound();
 
   const { year } = await searchParams;
-  const view = await getVacations(house.slug, pickYear(year, todayInMadrid()));
-  return <VacancesBoard houseSlug={house.slug} houseName={house.name} view={view} />;
+  const years = await getShownYears(house.slug);
+  const view = await getVacations(house.slug, pickYear(year, todayInMadrid(), years));
+  return <VacancesBoard houseSlug={house.slug} houseName={house.name} years={years} view={view} />;
 }

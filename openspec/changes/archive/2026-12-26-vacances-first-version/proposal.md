@@ -6,7 +6,7 @@ The director is testing the app with her real team and cannot enter vacations. S
 
 - New section Vacances (`/<house>/vacances`): record, change, accept and delete vacation periods, with a calendar of the year and a list per person. Coincidences and FASI's period rules are warnings, never blocks.
 - Saldos shows the accepted vacation days and the days left.
-- The app shows only the years listed in code (2027). The year switcher is hidden while there is one.
+- The app opens in 2027. The year switcher appears only when another year holds data.
 - Vacation colour changes from terracotta to green, as the director asked (#7).
 
 ## Non-goals

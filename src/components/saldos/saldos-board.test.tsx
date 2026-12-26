@@ -55,8 +55,8 @@ const view = buildSaldosView({
   ],
 });
 
-function renderBoard(personId: string | null = null) {
-  return render(<SaldosBoard houseSlug="paulo-freire" houseName="Paulo Freire" view={view} personId={personId} />);
+function renderBoard(personId: string | null = null, years = [2026]) {
+  return render(<SaldosBoard houseSlug="paulo-freire" houseName="Paulo Freire" years={years} view={view} personId={personId} />);
 }
 
 const tableNames = () => within(screen.getAllByRole('table')[0]).getAllByRole('link').map((link) => link.textContent);
@@ -69,6 +69,13 @@ describe('SaldosBoard list', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Saldos 2026' })).toBeInTheDocument();
     expect(screen.getByText('Paulo Freire')).toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Any' })).toBeNull();
+  });
+
+  it('offers the other years when they hold data', () => {
+    renderBoard(null, [2026, 2027]);
+    const nav = screen.getByRole('navigation', { name: 'Any' });
+    expect(within(nav).getByRole('link', { name: '2026' })).toHaveAttribute('aria-current', 'page');
+    expect(within(nav).getByRole('link', { name: '2027' })).toHaveAttribute('href', '/paulo-freire/saldos?year=2027');
   });
 
   it('lists each active person with their balances, and who owes hours', () => {

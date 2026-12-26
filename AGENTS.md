@@ -66,7 +66,7 @@ See `README.md` for setup.
   block, notices warn). `src/lib/holidays.ts`: public holidays per year. `src/lib/ap-schemas.ts`:
   AP form schemas. `src/lib/saldos.ts`: the Saldos view and its labels. *Why:* one implementation
   of the rules for the page, the live form and the server.
-- `src/lib/vacations.ts`: vacation warnings (coincidences, FASI's period rules) and the Vacances view; `src/lib/vacation-schemas.ts`: its schemas. `src/lib/years.ts`: the years the app shows. *Why:* the director only wants 2027 for now; other years stay in the database.
+- `src/lib/vacations.ts`: vacation warnings (coincidences, FASI's period rules) and the Vacances view; `src/lib/vacation-schemas.ts`: its schemas. `src/lib/years.ts`: the years the app shows. *Why:* the director only wants 2027 for now; another year is offered only when it holds data (`src/server/years.ts`).
 - `src/server/people.ts`, `src/server/saldos.ts`, `src/server/vacances.ts`: director-gated reads.
   `src/server/people-store.ts`, `src/server/aps-store.ts`, `src/server/vacations-store.ts`: Prisma persistence without auth
   (`createAp` checks the AP limits under a lock on the person row; used by the Server Functions and

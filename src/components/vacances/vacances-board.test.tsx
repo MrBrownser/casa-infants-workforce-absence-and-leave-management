@@ -27,7 +27,7 @@ const card = (name: string) => screen.getByRole('heading', { level: 3, name }).c
 
 beforeEach(() => {
   vi.clearAllMocks();
-  render(<VacancesBoard houseSlug="paulo-freire" houseName="Paulo Freire" view={view} />);
+  render(<VacancesBoard houseSlug="paulo-freire" houseName="Paulo Freire" years={[2027]} view={view} />);
 });
 
 it('shows the totals and the warning on both people, in words', () => {

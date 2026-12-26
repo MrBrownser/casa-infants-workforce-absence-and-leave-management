@@ -1,13 +1,12 @@
 import Link from 'next/link';
-import { YEARS } from '@/lib/years';
 import { cn } from '@/lib/utils';
 
 /** The years the app shows, kept in the URL (`?year=`). Nothing to choose while there is only one. */
 export function YearSwitcher({
   year,
   hrefOf,
-  years = YEARS,
-}: Readonly<{ year: number; hrefOf: (year: number) => string; years?: readonly number[] }>) {
+  years,
+}: Readonly<{ year: number; hrefOf: (year: number) => string; years: readonly number[] }>) {
   if (years.length < 2) return null;
   return (
     <nav aria-label="Any" className="inline-flex self-start rounded-lg border border-border bg-background p-0.5">

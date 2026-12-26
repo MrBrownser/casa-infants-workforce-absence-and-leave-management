@@ -8,6 +8,7 @@ import { todayInMadrid } from '@/lib/dates';
 import { findHouseBySlug } from '@/lib/houses';
 import { pickYear } from '@/lib/years';
 import { getPersonDetails, getTeam, getVacantSeats } from '@/server/people';
+import { getShownYears } from '@/server/years';
 
 export const metadata: Metadata = {
   title: "Equip · Casa d'Infants",
@@ -28,7 +29,8 @@ export default async function TeamPage({
 
   const { person: personId, year: yearParam } = await searchParams;
   const today = todayInMadrid();
-  const year = pickYear(yearParam, today);
+  const years = await getShownYears(house.slug);
+  const year = pickYear(yearParam, today, years);
 
   const [team, details] = await Promise.all([
     getTeam(house.slug),
@@ -40,7 +42,7 @@ export default async function TeamPage({
     <main className="mx-auto flex max-w-[1280px] flex-col gap-8 px-4 py-10 sm:px-8">
       <HousePageHeader houseName={house.name} title="Equip" />
       <TeamBoard houseSlug={house.slug} houseName={house.name} team={team} today={today} />
-      {details && <PersonSheet houseSlug={house.slug} details={details} vacantSeats={vacantSeats} />}
+      {details && <PersonSheet houseSlug={house.slug} details={details} years={years} vacantSeats={vacantSeats} />}
     </main>
   );
 }

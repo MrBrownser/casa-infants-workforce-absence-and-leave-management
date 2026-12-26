@@ -38,7 +38,12 @@ const asInput = ({ startsOn, endsOn, status }: VacationPeriod) => ({
 });
 
 /** The Vacances page body (SPEC-006, first version): totals, the year's calendar, the list per person, the form and "Desfés". */
-export function VacancesBoard({ houseSlug, houseName, view }: Readonly<{ houseSlug: HouseSlug; houseName: string; view: VacationsView }>) {
+export function VacancesBoard({
+  houseSlug,
+  houseName,
+  years,
+  view,
+}: Readonly<{ houseSlug: HouseSlug; houseName: string; years: readonly number[]; view: VacationsView }>) {
   // null until the director chooses: the calendar on desktop, the list on mobile.
   const [chosen, setChosen] = useState<(typeof VIEWS)[number]['value'] | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
@@ -107,7 +112,7 @@ export function VacancesBoard({ houseSlug, houseName, view }: Readonly<{ houseSl
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <YearSwitcher year={view.year} hrefOf={(year) => vacancesHref(houseSlug, year)} />
+          <YearSwitcher years={years} year={view.year} hrefOf={(year) => vacancesHref(houseSlug, year)} />
           <Button type="button" onClick={() => openDialog(null)}>
             <Plus aria-hidden="true" />
             Apunta una petició
