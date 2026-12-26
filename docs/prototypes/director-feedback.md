@@ -20,8 +20,24 @@ says "Corretorn" (`src/lib/posts.ts`).
 
 ## Round 2: Vacances
 
-Her full answers are in issue #7; the decisions are in `docs/domain.md` §7. December 2026, testing
-the app: years other than 2027 do not interest her for now.
+Answers of 2026-10-26 (issue #7). They take precedence over FPOL32.
+
+| Question | Her answer | Decision |
+|---|---|---|
+| First impression | Approved should be green, not red, and should not move in the calendar. | Green tokens; an accepted period goes back to pending before its dates change. |
+| How many people off at once? | It depends on the post and shift: mark two people off at once as a conflict and she handles it. | Any coincidence warns, never blocks. |
+| Which posts can never coincide? | The two EN of a House, the TFs, and ET with TFT. | A stronger warning for these. |
+| How do requests arrive? | By email; she prepares the calendar and the team agrees in a meeting. | She enters the requests. |
+| Who gives way? | Dialogue, then rotation, then the document's priorities (never needed so far). | The app does not decide. |
+| Changes after closing? | Generally none; two months ahead, through Departament de Persones. | For the locking step, not built yet. |
+| AA days, until when? | 31 January of the next year. | The 2027 window ends on 31/01/2028. |
+| Fewer than 7 days left? | Full weeks first; the last period takes 10 days or whatever completes the total. | Warnings on period length; never a block. |
+
+December 2026, testing the app: years other than 2027 do not interest her for now. The app opens in
+2027 and offers another year only when it holds data. The product owner tested on an Android phone
+and asked for a calendar to pick dates (`date-picker`).
+
+To ask her: may two periods split freely (12 + 19)? Today it saves without a warning.
 
 ## Still to show
 

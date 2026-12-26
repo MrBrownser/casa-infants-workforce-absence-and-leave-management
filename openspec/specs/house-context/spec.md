@@ -1,7 +1,7 @@
 # house-context Specification
 
 ## Purpose
-TBD - created by archiving change house-context. Update Purpose after archive.
+The two Houses and how the app is scoped to one at a time: the House in the URL, the switcher, the last visited House and the product sections.
 
 ## Requirements
 
