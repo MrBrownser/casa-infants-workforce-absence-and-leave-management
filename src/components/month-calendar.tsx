@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { NativeSelect } from '@/components/ui/native-select';
+import { Tooltip } from '@/components/ui/tooltip';
 import { addDays, formatDateCa, weekdayOf, type IsoDate } from '@/lib/dates';
+import { holidayOn } from '@/lib/holidays';
 import { WEEKDAYS, addMonths, clampText, monthNameCa, monthOf, monthWeeks, type Month } from '@/lib/month-grid';
 import { cn } from '@/lib/utils';
 
@@ -12,7 +14,8 @@ const HEADER_SELECT = 'h-10 rounded-md border-transparent bg-transparent pl-2 pr
 
 /**
  * One month to pick a day from. Arrow keys move by day and week, Home and End
- * to the ends of the week, PageUp and PageDown by month.
+ * to the ends of the week, PageUp and PageDown by month. Public holidays stand
+ * out but can be picked: rules about them belong to the forms.
  */
 export function MonthCalendar({
   selected,
@@ -61,6 +64,36 @@ export function MonthCalendar({
     setActive(next);
   }
 
+  function dayButton(date: IsoDate, weekday: number) {
+    const holiday = holidayOn(date);
+    const button = (
+      <button
+        type="button"
+        tabIndex={date === active ? 0 : -1}
+        disabled={date < min || date > max}
+        aria-label={`${WEEKDAYS[weekday].long}, ${formatDateCa(date)}${holiday ? `, festiu: ${holiday}` : ''}`}
+        aria-current={date === today ? 'date' : undefined}
+        onClick={() => onPick(date)}
+        className={cn(
+          'flex h-10 w-11 items-center justify-center rounded-md text-[0.9375rem] tabular-nums transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:text-muted-foreground/50 md:w-10',
+          date !== selected && (holiday ? 'bg-info-bg font-semibold enabled:text-info enabled:hover:ring-1 enabled:hover:ring-info' : 'enabled:hover:bg-hover'),
+          date === selected && 'bg-primary font-semibold text-primary-foreground',
+          date === today && date !== selected && 'font-semibold underline underline-offset-4',
+        )}
+      >
+        {Number(date.slice(8))}
+      </button>
+    );
+    return holiday ? <Tooltip label={holiday}>{button}</Tooltip> : button;
+  }
+
+  // Always six rows: a calendar that changes height can jump to the other side of its field.
+  const weeks = monthWeeks(month);
+  while (weeks.length < 6) weeks.push(Array.from({ length: 7 }, () => null));
+  const holidays = weeks.flat().flatMap((date) => {
+    const name = date && holidayOn(date);
+    return name ? [{ date, name }] : [];
+  });
   const months = Array.from({ length: 12 }, (_, index) => `${year}-${String(index + 1).padStart(2, '0')}`).filter(
     (value) => value >= monthOf(min) && value <= monthOf(max),
   );
@@ -108,33 +141,29 @@ export function MonthCalendar({
           </tr>
         </thead>
         <tbody>
-          {monthWeeks(month).map((week, index) => (
+          {weeks.map((week, index) => (
             <tr key={index}>
               {week.map((date, weekday) => (
-                <td key={weekday} role="gridcell" aria-selected={date !== null && date === selected} className="p-0">
-                  {date && (
-                    <button
-                      type="button"
-                      tabIndex={date === active ? 0 : -1}
-                      disabled={date < min || date > max}
-                      aria-label={`${WEEKDAYS[weekday].long}, ${formatDateCa(date)}`}
-                      aria-current={date === today ? 'date' : undefined}
-                      onClick={() => onPick(date)}
-                      className={cn(
-                        'flex h-10 w-11 items-center justify-center rounded-md text-[0.9375rem] tabular-nums transition-colors duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:text-muted-foreground/50 md:w-10',
-                        date === selected ? 'bg-primary font-semibold text-primary-foreground' : 'enabled:hover:bg-hover',
-                        date === today && date !== selected && 'font-semibold underline underline-offset-4',
-                      )}
-                    >
-                      {Number(date.slice(8))}
-                    </button>
-                  )}
+                <td key={weekday} role="gridcell" aria-selected={date !== null && date === selected} className="h-10 p-0">
+                  {date && dayButton(date, weekday)}
                 </td>
               ))}
             </tr>
           ))}
         </tbody>
       </table>
+      {/* Touch screens have no hover: the names are also written here. w-0 keeps them from widening the calendar. */}
+      <div className="min-h-7 w-0 min-w-full px-2 py-1 text-[0.8125rem] text-info">
+        {holidays.length > 0 && (
+          <ul aria-label="Festius del mes" className="flex flex-wrap gap-x-3 gap-y-0.5">
+            {holidays.map(({ date, name }) => (
+              <li key={date}>
+                <span className="font-semibold tabular-nums">{Number(date.slice(8))}</span> {name}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }
