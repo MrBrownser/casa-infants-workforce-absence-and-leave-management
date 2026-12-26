@@ -24,6 +24,7 @@ const [row] = buildSaldosView({
   year: 2026,
   people: [{ id: DAVID, fullName: 'David Valls Medina', house: 'paulo-freire', postKey: 'en', seat: 1, startedOn: '2025-09-01', active: true }],
   openings: new Map([[DAVID, { vacationDays: 31, carriedDays: 0, surplusMinutes: -555 }]]),
+  vacations: [],
   aps: [ap('b', '2026-03-19', 660), ap('c', '2027-01-15', 120), ap('a', '2026-03-18', 660)],
 }).rows;
 
@@ -43,7 +44,7 @@ describe('PersonSaldoSheet', () => {
     expect(screen.getByText('Ha de retornar 9 h 15 min treballant quan calgui.')).toBeInTheDocument();
     expect(screen.getByText('Deu 9 h 15 min')).toBeInTheDocument();
     expect(screen.getByText('Deu 9 h 15 min').parentElement!.querySelector('svg')).not.toBeNull();
-    expect(screen.getByText(/31 dies ·/)).toHaveTextContent("31 dies · Els períodes s'apuntaran a Vacances.");
+    expect(screen.getByText(/0 acceptats/)).toHaveTextContent('0 acceptats · en queden 31 · Obre Vacances');
   });
 
   it('lists the APs by date with the weekday, and labels next January', async () => {

@@ -45,8 +45,8 @@
   --color-info-bg: #DDEBEF;
 
   /* ── Leave types (calendar bars, tags) ── */
-  --color-leave-vacation: #F2D3C6;
-  --color-leave-vacation-foreground: #8A3015;
+  --color-leave-vacation: #D3E4CD;
+  --color-leave-vacation-foreground: #35562F;
   --color-leave-sick: #DDEBEF;
   --color-leave-sick-foreground: #2F5F6E;
   --color-leave-personal: #E6E2D0;
@@ -121,8 +121,8 @@ html[data-theme="dark"] {
   --color-error-bg: #3D1F1F;
   --color-info: #A9CBD6;
   --color-info-bg: #22363C;
-  --color-leave-vacation: #4A2A1F;
-  --color-leave-vacation-foreground: #F0B49D;
+  --color-leave-vacation: #2C3F26;
+  --color-leave-vacation-foreground: #B9D3B4;
   --color-leave-sick: #22363C;
   --color-leave-sick-foreground: #A9CBD6;
   --color-leave-personal: #34312A;

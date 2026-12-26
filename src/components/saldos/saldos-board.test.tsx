@@ -49,10 +49,14 @@ const view = buildSaldosView({
     [DAVID, { vacationDays: 31, carriedDays: 0, surplusMinutes: -555 }],
   ]),
   aps,
+  vacations: [
+    { id: 'v1', personId: ROGER, year: 2026, startsOn: '2026-08-01', endsOn: '2026-08-14', status: 'accepted' },
+    { id: 'v2', personId: ROGER, year: 2026, startsOn: '2026-09-01', endsOn: '2026-09-07', status: 'requested' },
+  ],
 });
 
-function renderBoard(personId: string | null = null) {
-  return render(<SaldosBoard houseSlug="paulo-freire" houseName="Paulo Freire" currentYear={2026} view={view} personId={personId} />);
+function renderBoard(personId: string | null = null, years = [2026]) {
+  return render(<SaldosBoard houseSlug="paulo-freire" houseName="Paulo Freire" years={years} view={view} personId={personId} />);
 }
 
 const tableNames = () => within(screen.getAllByRole('table')[0]).getAllByRole('link').map((link) => link.textContent);
@@ -60,13 +64,18 @@ const tableNames = () => within(screen.getAllByRole('table')[0]).getAllByRole('l
 beforeEach(() => vi.clearAllMocks());
 
 describe('SaldosBoard list', () => {
-  it('shows the House, the year and the year switcher', () => {
+  it('shows the House and the year, with no other year to choose', () => {
     renderBoard();
     expect(screen.getByRole('heading', { level: 1, name: 'Saldos 2026' })).toBeInTheDocument();
     expect(screen.getByText('Paulo Freire')).toBeInTheDocument();
-    const years = screen.getByRole('navigation', { name: 'Any' });
-    expect(within(years).getByRole('link', { name: '2025' })).toHaveAttribute('href', '/paulo-freire/saldos?year=2025');
-    expect(within(years).getByRole('link', { name: '2026' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.queryByRole('navigation', { name: 'Any' })).toBeNull();
+  });
+
+  it('offers the other years when they hold data', () => {
+    renderBoard(null, [2026, 2027]);
+    const nav = screen.getByRole('navigation', { name: 'Any' });
+    expect(within(nav).getByRole('link', { name: '2026' })).toHaveAttribute('aria-current', 'page');
+    expect(within(nav).getByRole('link', { name: '2027' })).toHaveAttribute('href', '/paulo-freire/saldos?year=2027');
   });
 
   it('lists each active person with their balances, and who owes hours', () => {
@@ -75,6 +84,7 @@ describe('SaldosBoard list', () => {
     const table = screen.getAllByRole('table')[0];
     const roger = within(table).getByRole('link', { name: 'Roger Beltrán Camps' }).closest('tr')!;
     expect(roger).toHaveTextContent('33 dies (2 AA)');
+    expect(roger).toHaveTextContent('14 acceptats · en queden 19');
     expect(roger).toHaveTextContent('Deu 4 h');
     // The mobile card's "Excedent" tile carries the warning icon too.
     const card = screen.getAllByText('Excedent').find((label) => label.nextElementSibling?.textContent === 'Deu 4 h')!;

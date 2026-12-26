@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Sheet } from '@/components/sheet';
-import type { IsoDate } from '@/lib/dates';
 import type { HouseSlug } from '@/lib/houses';
 import { describePerson, type PersonDetails, type SeatOption } from '@/lib/team';
 import { BalancesSection } from './balances-section';
@@ -24,13 +23,13 @@ function SheetSection({ title, children }: Readonly<{ title: string; children: R
 export function PersonSheet({
   houseSlug,
   details,
+  years,
   vacantSeats,
-  today,
 }: Readonly<{
   houseSlug: HouseSlug;
   details: PersonDetails;
+  years: readonly number[];
   vacantSeats: readonly SeatOption[];
-  today: IsoDate;
 }>) {
   const router = useRouter();
   // Starts closed and opens on the next frame: Base UI only animates a drawer
@@ -49,7 +48,7 @@ export function PersonSheet({
       onClosed={() => router.push(`/${houseSlug}/team`, { scroll: false })}
       title={person.fullName} description={describePerson(person)}>
       <div className="flex flex-col gap-8">
-        <BalancesSection houseSlug={houseSlug} details={details} currentYear={Number(today.slice(0, 4))} />
+        <BalancesSection houseSlug={houseSlug} details={details} years={years} />
         <SheetSection title="Nom">
           <RenameForm key={person.id} houseSlug={houseSlug} personId={person.id} fullName={person.fullName} />
         </SheetSection>

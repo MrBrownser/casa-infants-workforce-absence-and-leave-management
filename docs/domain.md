@@ -27,6 +27,7 @@ prototypes do until the director says otherwise.
 - She works **one House at a time** (her answer), switching with the House switcher.
 - She is new in the post: the current spreadsheet was filled in by the previous director, and
   its 2026 balances cannot be fully explained. **She starts clean in the app on 1 January 2027**:
+  the app opens in 2027 and offers another year only when it holds data (`src/lib/years.ts`);
   no 2026 data is imported; she enters her team in Equip and the 2027 opening balances (carried
   days and surplus at the 2026 close) by hand. Before that she tests on the dev deployment
   (fictional data) and in production with her real team (FASI signed off GDPR, #16).
@@ -185,9 +186,18 @@ person).
 - The forms offer shortcuts: 1, 2 or 3 weeks, and "la resta (N dies)" for the remainder block.
 - **(open)** FPOL32 §4 says blocks of 7 days apply "si es volen fraccionar en més de dos
   períodes": with two periods, any split of at least 7 days might be allowed (for example
-  12 + 19), which is looser than the table above. To confirm with the director (SPEC-006).
+  12 + 19), which is looser than the table above. The app follows FPOL32 and only warns; to confirm
+  with the director.
 
 ### The yearly plan ("negociació de vacances")
+- **(built, SPEC-006 first version)** Vacances records requests, accepts them and shows coincidences and
+  days left. **Every rule is a warning, never a block** (product owner, December 2026). Not built yet:
+  locking the plan, dragging, suggested dates, bulk accept, the limit per House. Rules: `src/lib/vacations.ts`.
+- **Director's answers (#7)**, which take precedence over FPOL32: any two people off at once is a
+  coincidence she resolves by hand; the two EN of a House, TFM with TFT, and ET with TFT should never
+  coincide. Accepted vacations are green and do not move in the calendar. AA days can be used until
+  31 January of the next year. Requests arrive by email and are agreed in a meeting. After closing,
+  changes go through Direcció de Persones two months ahead.
 - In **January**, House by House, the director enters what each person asks for that year,
   resolves conflicts, and **locks the plan: it is fixed for the whole year**. FPOL32 §4: the
   vacation calendar closes on **15 February** (the director mentioned 1 February; FPOL32 is the
@@ -278,7 +288,7 @@ so they are not in it (confirmed by the product owner).
 | Equip | (nothing: names were typed everywhere) | not prototyped | SPEC-003 `prototype-foundation` | Built |
 | Saldos | `V I APS` | `saldos.html` | SPEC-004 `saldos` | Built |
 | El mes | month tabs | `mes.html` | SPEC-005 | Waiting for feedback |
-| Vacances | `VAC` | `vacances.html` | SPEC-006 | Waiting for feedback |
+| Vacances | `VAC` | `vacances.html` | SPEC-006 `vacances-first-version` | First version built (see §7) |
 
 Build each screen from its prototype: same layout, copy, rules and interactions, replacing
 `localStorage` with the database and Server Functions. Leave records (APs, vacations, sick

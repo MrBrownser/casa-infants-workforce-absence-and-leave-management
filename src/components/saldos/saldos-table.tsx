@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ChevronRight, Hourglass } from 'lucide-react';
 import { formatDuration } from '@/lib/duration';
 import type { HouseSlug } from '@/lib/houses';
-import { initials, saldosHref, vacationLabel, type SaldoRow } from '@/lib/saldos';
+import { initials, saldosHref, vacationLabel, vacationProgress, type SaldoRow } from '@/lib/saldos';
 import { cn } from '@/lib/utils';
 
 /** The current surplus: signed, or "Deu …" with an hourglass when the person owes hours (warning tokens, never honey). */
@@ -65,7 +65,7 @@ export function SaldosTable({ houseSlug, year, rows }: Readonly<{ houseSlug: Hou
               no-op transform, not `relative`: Safari ignores `position: relative` on table rows, so every overlay
               would span the page and the last row would catch every click. */}
           <tbody>
-            {rows.map(({ person, postLabel, balances: b }) => (
+            {rows.map(({ person, postLabel, balances: b, acceptedVacationDays }) => (
               <tr key={person.id} className="[transform:translate(0)] border-b border-border transition-colors duration-150 ease-out last:border-0 hover:bg-hover">
                 <td className="py-3.5 pl-5 pr-3">
                   <div className="flex items-center gap-3">
@@ -78,7 +78,10 @@ export function SaldosTable({ houseSlug, year, rows }: Readonly<{ houseSlug: Hou
                     </div>
                   </div>
                 </td>
-                <td className="px-3 py-3.5 text-[0.875rem] font-semibold tabular-nums">{vacationLabel(b)}</td>
+                <td className="px-3 py-3.5 text-[0.875rem] tabular-nums">
+                  <p className="font-semibold">{vacationLabel(b)}</p>
+                  <p className="text-[0.8125rem] text-muted-foreground">{vacationProgress({ balances: b, acceptedVacationDays })}</p>
+                </td>
                 <td className="px-3 py-3.5">
                   <Meter value={b.nonRecoverable.usedMinutes} max={b.nonRecoverable.capMinutes} />
                   <p className="mt-1.5 text-[0.8125rem] tabular-nums">
@@ -106,7 +109,7 @@ export function SaldosTable({ houseSlug, year, rows }: Readonly<{ houseSlug: Hou
       </div>
 
       <ul className="flex flex-col gap-3 md:hidden">
-        {rows.map(({ person, postLabel, balances: b }) => (
+        {rows.map(({ person, postLabel, balances: b, acceptedVacationDays }) => (
           <li key={person.id}>
             <Link href={saldosHref(houseSlug, year, person.id)} scroll={false} className="block rounded-xl bg-card p-4 shadow-clay active:bg-hover">
               <span className="flex items-center gap-3">
@@ -118,7 +121,7 @@ export function SaldosTable({ houseSlug, year, rows }: Readonly<{ houseSlug: Hou
                 <ChevronRight aria-hidden="true" className="size-4 text-muted-foreground" />
               </span>
               <span className="mt-3.5 grid grid-cols-3 gap-2 text-[0.8125rem]">
-                <Tile label="Vacances" value={`${b.vacationTotal} dies`} />
+                <Tile label="Vacances" value={`${b.vacationTotal - acceptedVacationDays} de ${b.vacationTotal}`} />
                 <Tile label="AP no rec." value={formatDuration(b.nonRecoverable.leftMinutes)} />
                 <Tile
                   label="Excedent"

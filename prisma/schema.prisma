@@ -43,6 +43,7 @@ model Person {
   house     House?       @relation(fields: [houseId], references: [id], onDelete: Restrict)
   years     PersonYear[]
   aps       Ap[]
+  vacations VacationPeriod[]
 
   @@index([houseId])
   @@map("people")
@@ -91,4 +92,30 @@ model Ap {
 
   @@index([personId, year])
   @@map("aps")
+}
+
+/// Honey while requested, green once accepted (SPEC-006).
+enum VacationStatus {
+  requested
+  accepted
+
+  @@map("vacation_status")
+}
+
+/// A vacation period of a person, both days included, counted toward `year`
+/// (SPEC-006). It belongs to the person, never to a House. The migration adds
+/// CHECKs on year and dates (1 January of `year` to 31 January of the next).
+/// FASI's period rules only warn: src/lib/vacations.ts.
+model VacationPeriod {
+  id        String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  personId  String         @map("person_id") @db.Uuid
+  year      Int
+  startsOn  DateTime       @map("starts_on") @db.Date
+  endsOn    DateTime       @map("ends_on") @db.Date
+  status    VacationStatus @default(requested)
+  createdAt DateTime       @default(now()) @map("created_at")
+  person    Person         @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@index([personId, year])
+  @@map("vacation_periods")
 }

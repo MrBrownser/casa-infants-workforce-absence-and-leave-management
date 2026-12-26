@@ -19,21 +19,19 @@ beforeEach(() => vi.clearAllMocks());
 
 describe('BalancesSection', () => {
   it('shows defaults and says they are not saved yet', () => {
-    render(<BalancesSection houseSlug="paulo-freire" details={mireia(false)} currentYear={2026} />);
+    render(<BalancesSection houseSlug="paulo-freire" years={[2027]} details={mireia(false)} />);
     expect(screen.getByText('31 dies')).toBeInTheDocument();
     expect(screen.getByText('+0 h')).toBeInTheDocument();
     expect(screen.getByText(/Encara no s'han desat/)).toBeInTheDocument();
   });
 
-  it('links the previous, current and next year', () => {
-    render(<BalancesSection houseSlug="paulo-freire" details={mireia(false)} currentYear={2026} />);
-    expect(screen.getByRole('link', { name: '2026' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('link', { name: '2027' })).toHaveAttribute('href', `/paulo-freire/team?person=${ID}&year=2027`);
-    expect(screen.getByRole('link', { name: '2025' })).toBeInTheDocument();
+  it('offers no other year while the app shows only one', () => {
+    render(<BalancesSection houseSlug="paulo-freire" years={[2027]} details={mireia(false)} />);
+    expect(screen.queryByRole('navigation', { name: 'Any' })).toBeNull();
   });
 
   it('shows stored balances with a signed surplus', () => {
-    render(<BalancesSection houseSlug="paulo-freire" details={mireia(true, { vacationDays: 31, carriedDays: 3, surplusMinutes: 720 })} currentYear={2026} />);
+    render(<BalancesSection houseSlug="paulo-freire" years={[2027]} details={mireia(true, { vacationDays: 31, carriedDays: 3, surplusMinutes: 720 })} />);
     expect(screen.getByText('3')).toBeInTheDocument();
     expect(screen.getByText('+12 h')).toBeInTheDocument();
     expect(screen.queryByText(/Encara no s'han desat/)).toBeNull();
@@ -41,7 +39,7 @@ describe('BalancesSection', () => {
   });
 
   it('saves a negative surplus typed as − 9:15', async () => {
-    render(<BalancesSection houseSlug="paulo-freire" details={mireia(false)} currentYear={2026} />);
+    render(<BalancesSection houseSlug="paulo-freire" years={[2027]} details={mireia(false)} />);
     await userEvent.click(screen.getByRole('radio', { name: 'Excedent negatiu' }));
     const surplus = screen.getByLabelText("Excedent de calendari a l'inici de l'any");
     await userEvent.clear(surplus);
@@ -58,29 +56,29 @@ describe('BalancesSection', () => {
   });
 
   it('keeps "Desat." when the saved values come back from the server', async () => {
-    const { rerender } = render(<BalancesSection houseSlug="paulo-freire" details={mireia(false)} currentYear={2026} />);
+    const { rerender } = render(<BalancesSection houseSlug="paulo-freire" years={[2027]} details={mireia(false)} />);
     const surplus = screen.getByLabelText("Excedent de calendari a l'inici de l'any");
     await userEvent.clear(surplus);
     await userEvent.type(surplus, '1200');
     await userEvent.click(screen.getByRole('button', { name: 'Desa els saldos de 2026' }));
     expect(await screen.findByText('Desat.')).toBeInTheDocument();
-    rerender(<BalancesSection houseSlug="paulo-freire" details={mireia(true, { vacationDays: 31, carriedDays: 0, surplusMinutes: 720 })} currentYear={2026} />);
+    rerender(<BalancesSection houseSlug="paulo-freire" years={[2027]} details={mireia(true, { vacationDays: 31, carriedDays: 0, surplusMinutes: 720 })} />);
     expect(screen.getByText('Desat.')).toBeInTheDocument();
     expect(screen.getByText('+12 h')).toBeInTheDocument();
     expect(screen.getByLabelText("Excedent de calendari a l'inici de l'any")).toHaveValue('12:00');
   });
 
   it('starts clean when switching year', async () => {
-    const { rerender } = render(<BalancesSection houseSlug="paulo-freire" details={mireia(true, { vacationDays: 31, carriedDays: 3, surplusMinutes: 720 })} currentYear={2026} />);
+    const { rerender } = render(<BalancesSection houseSlug="paulo-freire" years={[2027]} details={mireia(true, { vacationDays: 31, carriedDays: 3, surplusMinutes: 720 })} />);
     await userEvent.click(screen.getByRole('button', { name: 'Desa els saldos de 2026' }));
     expect(await screen.findByText('Desat.')).toBeInTheDocument();
-    rerender(<BalancesSection houseSlug="paulo-freire" details={{ ...mireia(false), year: 2027 }} currentYear={2026} />);
+    rerender(<BalancesSection houseSlug="paulo-freire" years={[2027]} details={{ ...mireia(false), year: 2027 }} />);
     expect(screen.queryByText('Desat.')).toBeNull();
     expect(screen.getByLabelText('Dies AA (any anterior)')).toHaveValue('0');
   });
 
   it('shows an error with an icon when leaving a field with letters', async () => {
-    render(<BalancesSection houseSlug="paulo-freire" details={mireia(false)} currentYear={2026} />);
+    render(<BalancesSection houseSlug="paulo-freire" years={[2027]} details={mireia(false)} />);
     const surplus = screen.getByLabelText("Excedent de calendari a l'inici de l'any");
     await userEvent.clear(surplus);
     await userEvent.type(surplus, 'tres');
@@ -94,7 +92,7 @@ describe('BalancesSection', () => {
   });
 
   it('shows an error with an icon for 9:75 and saves nothing', async () => {
-    render(<BalancesSection houseSlug="paulo-freire" details={mireia(false)} currentYear={2026} />);
+    render(<BalancesSection houseSlug="paulo-freire" years={[2027]} details={mireia(false)} />);
     const surplus = screen.getByLabelText("Excedent de calendari a l'inici de l'any");
     await userEvent.clear(surplus);
     await userEvent.type(surplus, '975');
