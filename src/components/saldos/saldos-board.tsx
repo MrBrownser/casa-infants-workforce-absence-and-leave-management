@@ -9,16 +9,16 @@ import { Dialog } from '@/components/dialog';
 import { HousePageHeader } from '@/components/house-page-header';
 import { SAVE_FAILED_MESSAGE } from '@/components/team/use-server-action';
 import { Button } from '@/components/ui/button';
+import { YearSwitcher } from '@/components/year-switcher';
 import { UndoToast, type ToastMessage } from '@/components/undo-toast';
 import type { ApRecord } from '@/lib/balances';
 import type { HouseSlug } from '@/lib/houses';
-import { matchesName, type SaldoRow, type SaldosView } from '@/lib/saldos';
+import { matchesName, saldosHref, type SaldoRow, type SaldosView } from '@/lib/saldos';
 import { ApForm } from './ap-form';
 import { PersonSaldoSheet } from './person-saldo-sheet';
 import { SaldosStats } from './saldos-stats';
 import { SaldosTable } from './saldos-table';
 import { SaldosToolbar } from './saldos-toolbar';
-import { YearSwitcher } from './year-switcher';
 
 // `open` and the content are kept apart so the dialog can animate out with its
 // content; `key` gives every opening a fresh form.
@@ -28,10 +28,9 @@ type DialogState = { open: boolean; personId: string | null; key: number };
 export function SaldosBoard({
   houseSlug,
   houseName,
-  currentYear,
   view,
   personId,
-}: Readonly<{ houseSlug: HouseSlug; houseName: string; currentYear: number; view: SaldosView; personId: string | null }>) {
+}: Readonly<{ houseSlug: HouseSlug; houseName: string; view: SaldosView; personId: string | null }>) {
   const [oweOnly, setOweOnly] = useState(false);
   const [query, setQuery] = useState('');
   const [toast, setToast] = useState<ToastMessage | null>(null);
@@ -81,7 +80,7 @@ export function SaldosBoard({
           <p className="max-w-prose text-muted-foreground">Vacances i hores d&apos;AP de cada persona.</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <YearSwitcher houseSlug={houseSlug} year={view.year} currentYear={currentYear} />
+          <YearSwitcher year={view.year} hrefOf={(year) => saldosHref(houseSlug, year)} />
           <Button type="button" onClick={() => openDialog(null)}>
             <Plus aria-hidden="true" />
             Apuntar AP

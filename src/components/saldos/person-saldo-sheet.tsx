@@ -12,8 +12,9 @@ import { Button } from '@/components/ui/button';
 import type { ApKind, ApRecord, KindBalance } from '@/lib/balances';
 import { formatDuration } from '@/lib/duration';
 import type { HouseSlug } from '@/lib/houses';
-import { apDateLabel, saldosHref, vacationLabel, type SaldoRow } from '@/lib/saldos';
+import { apDateLabel, saldosHref, vacationLabel, vacationProgress, type SaldoRow } from '@/lib/saldos';
 import { describePerson } from '@/lib/team';
+import { vacancesHref } from '@/lib/vacations';
 import { cn } from '@/lib/utils';
 
 function Tile({ label, value, warn = false }: Readonly<{ label: string; value: string; warn?: boolean }>) {
@@ -146,7 +147,10 @@ export function PersonSaldoSheet({
         <section className="flex flex-col gap-2">
           <h3 className="text-[0.9375rem]">Vacances</h3>
           <p className="text-[0.875rem] tabular-nums">
-            {vacationLabel(b)} · <span className="text-muted-foreground">Els períodes s&apos;apuntaran a Vacances.</span>
+            {vacationProgress(row)} ·{' '}
+            <Link href={vacancesHref(houseSlug, year)} className="font-medium text-primary underline-offset-4 hover:underline">
+              Obre Vacances
+            </Link>
           </p>
         </section>
         <ApList

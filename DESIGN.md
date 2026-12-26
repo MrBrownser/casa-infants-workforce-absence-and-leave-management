@@ -85,10 +85,12 @@ Error crimson sits close to terracotta, so **errors always carry an icon and tex
 
 | Type              | Bar / tag bg | Text      | Dot       |
 |-------------------|--------------|-----------|-----------|
-| Vacances          | `#F2D3C6`    | `#8A3015` | `#A63D1F` |
+| Vacances          | `#D3E4CD`    | `#35562F` | `#5E7F5A` |
 | Baixa             | `#DDEBEF`    | `#2F5F6E` | `#5E95A6` |
 | Assumptes propis  | `#E6E2D0`    | `#55583F` | `#8C8A63` |
 | Formació          | `#E9DDE8`    | `#6B4A67` | `#8E6A8A` |
+
+Vacances are green, not terracotta: the director reads red as "rejected" (#7).
 
 Status is shown by **texture, not badges**: approved = solid bar; pending = dashed honey outline with a dot; cancelled/past = reduced opacity. Sick leave is shown only as "Baixa", **never with a diagnosis or reason** (health data, GDPR Art. 9).
 

@@ -50,6 +50,7 @@ const { rows } = buildSaldosView({
     person(POL, 'Pol Jiménez Alcover', 'ct'),
   ],
   openings: new Map([[ROGER, { vacationDays: 31, carriedDays: 0, surplusMinutes: 120 }]]),
+  vacations: [],
   aps: [
     ...Array.from({ length: 5 }, () => ap(CARLA, 'non_recoverable', 240)),
     ...Array.from({ length: 4 }, () => ap(DAVID, 'non_recoverable', 270)),

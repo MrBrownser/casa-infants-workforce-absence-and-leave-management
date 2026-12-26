@@ -21,7 +21,7 @@ describe('Row Level Security', () => {
   const tables = ['_prisma_migrations', ...[...sql.matchAll(/CREATE TABLE "(\w+)"/g)].map(([, name]) => name)];
 
   it('is enabled on every table', () => {
-    expect(tables).toEqual(expect.arrayContaining(['houses', 'people', 'person_years', 'aps']));
+    expect(tables).toEqual(expect.arrayContaining(['houses', 'people', 'person_years', 'aps', 'vacation_periods']));
     for (const table of tables) {
       expect(sql).toContain(`ALTER TABLE "${table}" ENABLE ROW LEVEL SECURITY;`);
     }

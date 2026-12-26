@@ -25,17 +25,15 @@ describe.each([
 
   it('shows the sections not built yet as text, not links', () => {
     render(<Nav houseSlug="carme-aymerich" />);
-    for (const label of ['Vacances', 'El mes']) {
-      expect(screen.queryByRole('link', { name: new RegExp(label) })).toBeNull();
-      expect(screen.getByText(label).closest('[aria-disabled="true"]')).not.toBeNull();
-    }
-    expect(screen.getAllByRole('link')).toHaveLength(2);
+    expect(screen.queryByRole('link', { name: /El mes/ })).toBeNull();
+    expect(screen.getByText('El mes').closest('[aria-disabled="true"]')).not.toBeNull();
+    expect(screen.getAllByRole('link')).toHaveLength(3);
   });
 });
 
 describe('SectionNav', () => {
   it('tags unavailable sections "aviat"', () => {
     render(<SectionNav houseSlug="paulo-freire" />);
-    expect(screen.getAllByText('aviat')).toHaveLength(2);
+    expect(screen.getAllByText('aviat')).toHaveLength(1);
   });
 });

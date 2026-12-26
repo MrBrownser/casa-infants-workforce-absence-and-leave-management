@@ -4,6 +4,7 @@
 Each person's AP (assumptes propis) balances per year: the two AP types and FASI's limits, the date window, how an AP recuperable eats into the calendar surplus, recording, deleting and undoing APs with public-holiday notices, and the Saldos page that shows every person's vacation entitlement, AP balances and surplus. Created by archiving change saldos (SPEC-004).
 
 ## Requirements
+
 ### Requirement: AP types and yearly limits
 The system SHALL support two types of AP (assumptes propis), counted in hours per person and year: AP no recuperable, at most 24 hours a year in at most 5 requests, and AP recuperable, at most 24 hours a year in at most 3 requests. The limits MUST be defined in code. Recording an AP that would exceed a limit MUST be rejected, in the form and on the server, with a Catalan message and an icon.
 
@@ -114,24 +115,6 @@ The director SHALL be able to delete an AP from the person's details. Right afte
 - **WHEN** the director deletes a person's fifth AP no recuperable, records another one, and then presses "Desfés" on the delete
 - **THEN** nothing is saved and the message "Ja ha fet servir els 5 dies que permet aquest tipus d'AP." is shown with an icon
 
-### Requirement: Saldos lists the balances of a House
-The Saldos page of a House (`/<house>/saldos`) SHALL show, for one year, every active person of that House and of the shared posts with: their vacation days of the year including AA days, their AP no recuperable hours left and requests used of 5, their AP recuperable hours used and requests of 3, and their current calendar surplus. It MUST NOT show people of the other House. Until vacation periods are recorded (SPEC-006), the vacation figures MUST show the entitlement only.
-
-#### Scenario: Vacation days with AA
-- **WHEN** a person has 31 vacation days and 3 AA days in 2026
-- **THEN** Saldos 2026 shows "34 dies (3 AA)" for that person
-
-#### Scenario: Paulo Freire in 2026
-- **WHEN** the director opens `/paulo-freire/saldos`
-- **THEN** the page is titled "Saldos 2026" and lists the active Paulo Freire people plus Meritxell Torres Vila and Sílvia Miró Esteve, each with their vacation days, AP balances and surplus, and no Carme Aymerich people
-
-### Requirement: Saldos year
-The Saldos page SHALL show the current year in Europe/Madrid unless the director chooses the previous or the next year on a year switcher, which MUST be kept in the URL.
-
-#### Scenario: Another year
-- **WHEN** the director chooses 2025 on the year switcher
-- **THEN** the URL has `?year=2025` and the balances are those of 2025
-
 ### Requirement: Former members on Saldos
 Inactive people of the House who have APs or stored opening balances in the year shown SHALL be listed apart, collapsed, under "Antics membres", and MUST NOT count in the totals.
 
@@ -172,3 +155,24 @@ The Saldos page, its data function and every AP Server Function MUST check direc
 - **WHEN** a signed-in user without the director flag calls the Server Function that records an AP
 - **THEN** nothing is saved and the user is redirected to `/no-access`
 
+### Requirement: Saldos balances of a House
+The Saldos page of a House (`/<house>/saldos`) SHALL show, for one year, every active person of that House and of the shared posts with: their vacation days of the year including AA days, their AP no recuperable hours left and requests used of 5, their AP recuperable hours used and requests of 3, and their current calendar surplus. It MUST NOT show people of the other House. Next to the entitlement it SHALL show the accepted vacation days of the year and the days left; requested periods MUST NOT count.
+
+#### Scenario: Vacation days with AA
+- **WHEN** a person has 31 vacation days and 3 AA days in 2027
+- **THEN** Saldos 2027 shows "34 dies (3 AA)" for that person
+
+#### Scenario: Paulo Freire in 2027
+- **WHEN** the director opens `/paulo-freire/saldos`
+- **THEN** the page is titled "Saldos 2027" and lists the active Paulo Freire people plus Meritxell Torres Vila and Sílvia Miró Esteve, each with their vacation days, AP balances and surplus, and no Carme Aymerich people
+
+#### Scenario: Accepted vacations
+- **WHEN** a person entitled to 31 days has 14 accepted and 7 requested
+- **THEN** Saldos shows "14 acceptats · en queden 17"
+
+### Requirement: Years shown
+The pages with yearly data SHALL offer only the years listed in code, 2027 for now. They SHALL open the current year in Europe/Madrid when it is listed and otherwise the latest listed year. The year switcher MUST be hidden while only one year is listed and otherwise MUST keep the choice in the URL. Data of other years MUST stay in the database.
+
+#### Scenario: Only 2027
+- **WHEN** the director opens Saldos in December 2026, or with `?year=2026`
+- **THEN** the page shows 2027 and no year switcher

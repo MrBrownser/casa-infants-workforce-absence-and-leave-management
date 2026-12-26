@@ -37,7 +37,7 @@ const openings = new Map([
   ['david', { vacationDays: 31, carriedDays: 0, surplusMinutes: -555 }],
 ]);
 const aps = [ap('david', '2026-03-19', 660), ap('david', '2026-03-18', 660), ap('nuria', '2026-02-06', 480), ap('laia', '2026-03-02', 240)];
-const view = () => buildSaldosView({ house: 'paulo-freire', year: 2026, people: [roger, david, meritxell, laia, nuria, pol], openings, aps });
+const view = () => buildSaldosView({ house: 'paulo-freire', year: 2026, people: [roger, david, meritxell, laia, nuria, pol], openings, aps, vacations: [] });
 
 describe('buildSaldosView', () => {
   it('lists the active people of the House and the shared posts, sorted by name, never the other House', () => {
@@ -59,7 +59,7 @@ describe('buildSaldosView', () => {
   it('shows a moved person on the new House with the APs recorded in the old one, each keeping its House', () => {
     const moved = { ...roger, house: 'carme-aymerich' as const };
     const rogerAps = [ap('roger', '2026-03-02', 120), ap('roger', '2026-04-14', 180)];
-    const carme = buildSaldosView({ house: 'carme-aymerich', year: 2026, people: [moved], openings, aps: rogerAps });
+    const carme = buildSaldosView({ house: 'carme-aymerich', year: 2026, people: [moved], openings, aps: rogerAps, vacations: [] });
     const [row] = carme.rows;
     expect(row.person.fullName).toBe('Roger Beltrán Camps');
     expect(row.balances.nonRecoverable.count).toBe(2);

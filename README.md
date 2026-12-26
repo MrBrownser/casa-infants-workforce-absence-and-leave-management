@@ -3,7 +3,7 @@
 A web app to manage time off, absences and leave for the Casa d'Infants team.
 
 > Status: Houses, the final navigation and the Equip page (people per post, opening balances)
-> are in place. Saldos, Vacances and El mes are next (SPEC-004 to SPEC-006). The UI is in
+> are in place. Saldos (SPEC-004) and a first version of Vacances (SPEC-006) are built; El mes is next (SPEC-005). The UI is in
 > Catalan; code is in English.
 
 ## Stack
