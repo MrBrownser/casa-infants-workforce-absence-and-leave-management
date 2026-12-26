@@ -3,10 +3,12 @@ import { requireDirector } from '@/lib/auth';
 import { listApsOf, listOpeningBalancesOf } from './aps-store';
 import { listPeopleOf } from './people-store';
 import { getSaldos } from './saldos';
+import { listVacationsOf } from './vacations-store';
 
 vi.mock('@/lib/auth', () => ({ requireDirector: vi.fn() }));
 vi.mock('@/lib/prisma', () => ({ prisma: {} }));
 vi.mock('./people-store', () => ({ listPeopleOf: vi.fn(async () => []) }));
+vi.mock('./vacations-store', () => ({ listVacationsOf: vi.fn(async () => []) }));
 vi.mock('./aps-store', () => ({
   listApsOf: vi.fn(async () => []),
   listOpeningBalancesOf: vi.fn(async () => new Map()),
@@ -32,6 +34,7 @@ describe('getSaldos', () => {
     expect(listPeopleOf).toHaveBeenCalledWith({}, 'paulo-freire');
     expect(listOpeningBalancesOf).toHaveBeenCalledWith({}, [ID], 2026);
     expect(listApsOf).toHaveBeenCalledWith({}, [ID], 2026);
+    expect(listVacationsOf).toHaveBeenCalledWith({}, [ID], 2026);
     expect(view.rows[0].balances.surplusMinutes).toBe(-240);
     expect(view.totals.owePeople).toBe(1);
   });

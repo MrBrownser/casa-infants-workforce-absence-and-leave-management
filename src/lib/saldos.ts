@@ -7,8 +7,9 @@ import type { HouseSlug } from './houses';
 import { ROLE_LABELS, findPost } from './posts';
 import { AP_RULES, defaultOpeningBalances, type OpeningBalances } from './rules';
 import { belongsTo, type PersonRecord } from './team';
+import { vacationTotals, type VacationPeriod } from './vacations';
 
-export type SaldoRow = { person: PersonRecord; postLabel: string; balances: PersonBalances; aps: readonly ApRecord[] };
+export type SaldoRow = { person: PersonRecord; postLabel: string; balances: PersonBalances; aps: readonly ApRecord[]; acceptedVacationDays: number };
 export type SaldosTotals = { apnrUsedMinutes: number; apnrCapMinutes: number; owePeople: number; oweMinutes: number };
 export type SaldosView = { year: number; rows: SaldoRow[]; former: SaldoRow[]; totals: SaldosTotals };
 
@@ -45,6 +46,7 @@ export function buildSaldosView(input: {
   people: readonly PersonRecord[];
   openings: ReadonlyMap<string, OpeningBalances>;
   aps: readonly ApRecord[];
+  vacations: readonly VacationPeriod[];
 }): SaldosView {
   const rows: SaldoRow[] = [];
   const former: SaldoRow[] = [];
@@ -53,7 +55,13 @@ export function buildSaldosView(input: {
     const stored = input.openings.get(person.id);
     const aps = input.aps.filter((ap) => ap.personId === person.id).sort(byDate);
     const opening = stored ?? defaultOpeningBalances(input.year, person.startedOn);
-    const row: SaldoRow = { person, postLabel: postLabelOf(person), balances: personBalances(opening, aps), aps };
+    const row: SaldoRow = {
+      person,
+      postLabel: postLabelOf(person),
+      balances: personBalances(opening, aps),
+      aps,
+      acceptedVacationDays: vacationTotals(input.vacations.filter((v) => v.personId === person.id)).accepted,
+    };
     if (person.active) rows.push(row);
     else if (stored || aps.length > 0) former.push(row);
   }
@@ -80,6 +88,12 @@ export function initials(fullName: string): string {
 /** "34 dies (3 AA)": the total includes the AA days, as in the prototype. */
 export function vacationLabel(balances: PersonBalances): string {
   return `${balances.vacationTotal} dies${balances.carriedDays ? ` (${balances.carriedDays} AA)` : ''}`;
+}
+
+/** "14 acceptats · en queden 17": only accepted periods use up days here. */
+export function vacationProgress({ balances, acceptedVacationDays }: Pick<SaldoRow, 'balances' | 'acceptedVacationDays'>): string {
+  const left = balances.vacationTotal - acceptedVacationDays;
+  return `${acceptedVacationDays} acceptats · ${left < 0 ? `en sobren ${-left}` : `en queden ${left}`}`;
 }
 
 const WEEKDAYS = ['dl.', 'dt.', 'dc.', 'dj.', 'dv.', 'ds.', 'dg.'] as const;

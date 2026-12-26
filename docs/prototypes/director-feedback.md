@@ -18,7 +18,11 @@ with the decision they imply for the real app.
 Other: the CT role is called **"corretorn"**, not "corretor". Fixed in the prototypes; the app
 says "Corretorn" (`src/lib/posts.ts`).
 
+## Round 2: Vacances
+
+Her full answers are in issue #7; the decisions are in `docs/domain.md` §7. December 2026, testing
+the app: years other than 2027 do not interest her for now.
+
 ## Still to show
 
-- Vacances 2027 (end-of-year vacation negotiation).
 - El mes (printable monthly rota and absences).

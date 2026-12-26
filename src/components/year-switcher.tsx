@@ -1,16 +1,19 @@
 import Link from 'next/link';
-import type { HouseSlug } from '@/lib/houses';
-import { saldosHref } from '@/lib/saldos';
 import { cn } from '@/lib/utils';
 
-/** Previous, current and next year, kept in the URL (`?year=`). */
-export function YearSwitcher({ houseSlug, year, currentYear }: Readonly<{ houseSlug: HouseSlug; year: number; currentYear: number }>) {
+/** The years the app shows, kept in the URL (`?year=`). Nothing to choose while there is only one. */
+export function YearSwitcher({
+  year,
+  hrefOf,
+  years,
+}: Readonly<{ year: number; hrefOf: (year: number) => string; years: readonly number[] }>) {
+  if (years.length < 2) return null;
   return (
     <nav aria-label="Any" className="inline-flex self-start rounded-lg border border-border bg-background p-0.5">
-      {[currentYear - 1, currentYear, currentYear + 1].map((y) => (
+      {years.map((y) => (
         <Link
           key={y}
-          href={saldosHref(houseSlug, y)}
+          href={hrefOf(y)}
           scroll={false}
           aria-current={y === year ? 'page' : undefined}
           className={cn(

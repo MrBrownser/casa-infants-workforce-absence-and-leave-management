@@ -35,7 +35,7 @@ export type KindBalance = { usedMinutes: number; leftMinutes: number; count: num
 export type PersonBalances = {
   vacationDays: number;
   carriedDays: number;
-  /** Vacation days plus AA. "To plan" equals this until SPEC-006 records periods. */
+  /** Vacation days plus AA. */
   vacationTotal: number;
   nonRecoverable: KindBalance;
   recoverable: KindBalance;

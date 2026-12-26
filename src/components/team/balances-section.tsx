@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import type { z } from 'zod';
@@ -9,11 +8,11 @@ import { DurationInput } from '@/components/duration-input';
 import { ErrorText, Field, SuccessText } from '@/components/field';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { YearSwitcher } from '@/components/year-switcher';
 import { formatDuration, toDurationText } from '@/lib/duration';
 import type { HouseSlug } from '@/lib/houses';
 import { balancesSchema } from '@/lib/people-schemas';
 import type { PersonDetails } from '@/lib/team';
-import { cn } from '@/lib/utils';
 import { personHref } from './post-card';
 import { useServerAction } from './use-server-action';
 
@@ -102,29 +101,14 @@ function BalancesForm({ houseSlug, details }: Readonly<{ houseSlug: HouseSlug; d
 export function BalancesSection({
   houseSlug,
   details,
-  currentYear,
-}: Readonly<{ houseSlug: HouseSlug; details: PersonDetails; currentYear: number }>) {
+  years,
+}: Readonly<{ houseSlug: HouseSlug; details: PersonDetails; years: readonly number[] }>) {
   const { person, year, balances, stored } = details;
   return (
     <section className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="text-[0.9375rem]">Saldos d&apos;inici d&apos;any</h3>
-        <nav aria-label="Any" className="inline-flex rounded-lg border border-border bg-background p-0.5">
-          {[currentYear - 1, currentYear, currentYear + 1].map((y) => (
-            <Link
-              key={y}
-              href={personHref(houseSlug, person.id, y)}
-              scroll={false}
-              aria-current={y === year ? 'page' : undefined}
-              className={cn(
-                'inline-flex min-h-9 items-center rounded-md px-3 text-sm font-medium tabular-nums transition-colors duration-150 ease-out',
-                y === year ? 'bg-secondary text-foreground' : 'text-muted-foreground hover:text-foreground',
-              )}
-            >
-              {y}
-            </Link>
-          ))}
-        </nav>
+        <YearSwitcher years={years} year={year} hrefOf={(y) => personHref(houseSlug, person.id, y)} />
       </div>
       <dl className="grid grid-cols-3 gap-2">
         <Tile label="Vacances" value={`${balances.vacationDays} dies`} />

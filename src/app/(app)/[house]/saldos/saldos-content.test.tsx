@@ -4,6 +4,7 @@ import { getSaldos } from '@/server/saldos';
 import { SaldosContent } from './saldos-content';
 
 vi.mock('@/lib/auth', () => ({ requireDirector: vi.fn() }));
+vi.mock('@/server/years', () => ({ getShownYears: vi.fn(async () => [2026, 2027]) }));
 vi.mock('@/server/saldos', () => ({
   getSaldos: vi.fn(async (_house: string, year: number) => ({
     year,
@@ -46,12 +47,11 @@ describe('SaldosContent', () => {
   });
 
   it.each([
-    [{}, 2026],
-    [{ year: '2025' }, 2025],
-    [{ year: 'abcd' }, 2026],
-    [{ year: '1999' }, 2026],
-    [{ year: '2101' }, 2026],
-    [{ year: ['2025', '2027'] }, 2026],
+    [{}, 2027],
+    [{ year: '2027' }, 2027],
+    [{ year: '2026' }, 2026],
+    [{ year: '2025' }, 2027],
+    [{ year: 'abcd' }, 2027],
   ])('reads %o as the year %i', async (searchParams, year) => {
     await SaldosContent(props('paulo-freire', searchParams));
     expect(getSaldos).toHaveBeenCalledWith('paulo-freire', year);

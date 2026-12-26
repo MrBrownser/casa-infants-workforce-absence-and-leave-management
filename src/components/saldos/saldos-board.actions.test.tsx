@@ -43,11 +43,12 @@ const view = buildSaldosView({
   ],
   openings: new Map([[ROGER, { vacationDays: 31, carriedDays: 2, surplusMinutes: -240 }]]),
   aps,
+  vacations: [],
 });
 const removed = { personId: DAVID, kind: 'non_recoverable' as const, year: 2026, date: '2026-03-18', minutes: 660, house: 'paulo-freire' as const };
 
 function renderBoard(personId: string | null = null) {
-  return render(<SaldosBoard houseSlug="paulo-freire" houseName="Paulo Freire" currentYear={2026} view={view} personId={personId} />);
+  return render(<SaldosBoard houseSlug="paulo-freire" houseName="Paulo Freire" years={[2026]} view={view} personId={personId} />);
 }
 
 beforeEach(() => vi.clearAllMocks());

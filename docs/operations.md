@@ -10,12 +10,14 @@ issue #17. This repository is public: no secrets, hostnames or real data here or
 | Code, CI | GitHub, this repository | CI: lint, typecheck, tests, migrations, backup and restore drill |
 | Hosting | Vercel project `casa-infants-staging` (Hobby), Functions in `dub1`, deploys `main` | No previews (Ignored Build Step); previews and `dev` live on `casa-infants-dev` (fictional data) |
 | Database | Supabase staging project, `eu-west-1` (Free) | Data API off; RLS on every table |
-| Sign-in | Separate Clerk application (development instance), email code sign-in, Restricted (invitation only); a production instance once there is a domain (#17) | Director flag: `publicMetadata.role = "director"`. Dev instances cap emails at about 100 a month: if sign-in codes stop arriving, that is the first thing to check |
+| Sign-in | Separate Clerk application (development instance), email code sign-in (email link off), Restricted (invitation only); a production instance once there is a domain (#17) | Director flag: `publicMetadata.role = "director"`. Dev instances cap emails at about 100 a month: if sign-in codes stop arriving, that is the first thing to check |
 | Backups | Private repository, nightly workflow (`scripts/backup/backup-workflow.example.yml`) | Encrypted with `age`; private key offline |
 | Uptime | External monitor on `GET /api/health` every 5 min | Email alert; also keeps Supabase Free awake |
 | Errors | Sentry (EU region), `NEXT_PUBLIC_SENTRY_DSN` on staging only | Errors only; user, cookies, headers, bodies, query strings scrubbed (`src/lib/sentry.ts`) |
 
 Owners and who has access to each account are kept outside this repository (password manager).
+The Vercel projects belong to a personal Vercel account, not a work one: if they are missing from
+the Vercel dashboard, you are logged in to the wrong account.
 2FA is on for every account.
 
 ## One-time setup
@@ -103,6 +105,12 @@ repeat it after the first migration that changes existing data.
 
 - **App down** (uptime alert): check Vercel deployments and logs, then `/api/health`. A `503`
   means the database: check the Supabase project (paused, over quota, incident).
+- **Nobody can sign in, "Verification link is invalid for this device"**: the Clerk application
+  is sending email links. On a development instance the link must open in the same browser
+  that started the sign-in, and iOS Safari and Mail often break that, so links fail even on one
+  phone. In Clerk → Configure → User & authentication → Email, turn on **Email verification
+  code** for sign-in and turn off **Email verification link**. Clerk logs nothing for this.
+  Fixed this way on 2026-12-15.
 - **Personal data exposed or lost** (data breach): tell FASI, the controller, the same day with
   what happened, which data and people, and what was done. FASI decides on notifying the
   AEPD, which must happen **within 72 hours** of becoming aware (GDPR Art. 33). Keep a written

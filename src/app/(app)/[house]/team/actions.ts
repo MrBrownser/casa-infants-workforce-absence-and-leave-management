@@ -47,8 +47,9 @@ async function run<S extends z.ZodType>(
   }
   // Both Houses: shared people and moves show on both Equip pages.
   revalidatePath('/[house]/team', 'page');
-  // Saldos lists the same people, moves and opening balances.
+  // Saldos and Vacances list the same people, moves and opening balances.
   revalidatePath('/[house]/saldos', 'page');
+  revalidatePath('/[house]/vacances', 'page');
   return { ok: true };
 }
 

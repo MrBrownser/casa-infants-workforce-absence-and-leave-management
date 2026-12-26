@@ -87,7 +87,7 @@ House-scoped navigation SHALL list, in this order, the sections Saldos (`saldos`
 
 #### Scenario: Sections in this release
 - **WHEN** the director opens any page of Paulo Freire
-- **THEN** the navigation shows Saldos as a link to `/paulo-freire/saldos`, Vacances and El mes marked "aviat" and not clickable, and Equip as a link to `/paulo-freire/team`
+- **THEN** the navigation shows Saldos as a link to `/paulo-freire/saldos`, Vacances as a link to `/paulo-freire/vacances`, El mes marked "aviat" and not clickable, and Equip as a link to `/paulo-freire/team`
 
 #### Scenario: Unavailable section URL
 - **WHEN** the director opens `/paulo-freire/mes` before El mes is available

@@ -3,7 +3,7 @@
 A web app to manage time off, absences and leave for the Casa d'Infants team.
 
 > Status: Houses, the final navigation and the Equip page (people per post, opening balances)
-> are in place. Saldos, Vacances and El mes are next (SPEC-004 to SPEC-006). The UI is in
+> are in place. Saldos (SPEC-004) and a first version of Vacances (SPEC-006) are built; El mes is next (SPEC-005). The UI is in
 > Catalan; code is in English.
 
 ## Stack
@@ -259,7 +259,8 @@ restore it is `docs/operations.md`. In short:
   `NEXT_PUBLIC_SENTRY_DSN`.
 - Clerk: for now a **separate application on a development instance** (no domain yet; a
   production instance needs one, `*.vercel.app` is not allowed). Sign-in with **email code**, no
-  passwords; sign-up **Restricted** (invitation only); `publicMetadata.role = "director"` on each
+  passwords, and **email link off** (on a development instance links fail with "invalid for this
+  device" on iOS; see `docs/operations.md` → Incidents); sign-up **Restricted** (invitation only); `publicMetadata.role = "director"` on each
   invited account.
 - Supabase: turn the **Data API off**. Every table also has Row Level Security on with no
   policies (migration `enable_rls`), so the Data API could read nothing anyway; the app connects

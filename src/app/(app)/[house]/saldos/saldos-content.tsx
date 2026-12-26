@@ -1,11 +1,13 @@
 import { notFound } from 'next/navigation';
 import { SaldosBoard } from '@/components/saldos/saldos-board';
 import { requireDirector } from '@/lib/auth';
-import { parseYearParam, todayInMadrid } from '@/lib/dates';
+import { todayInMadrid } from '@/lib/dates';
 import { findHouseBySlug } from '@/lib/houses';
+import { pickYear } from '@/lib/years';
 import { getSaldos } from '@/server/saldos';
+import { getShownYears } from '@/server/years';
 
-/** `?year=<yyyy>` picks the year (default: this year in Madrid); `?person=<id>` opens a person's details. */
+/** `?year=<yyyy>` picks the year among those the app shows (src/lib/years.ts); `?person=<id>` opens a person's details. */
 export async function SaldosContent({
   params,
   searchParams,
@@ -19,15 +21,14 @@ export async function SaldosContent({
   if (!house) notFound();
 
   const { year: yearParam, person } = await searchParams;
-  const currentYear = Number(todayInMadrid().slice(0, 4));
-  const year = parseYearParam(yearParam) ?? currentYear;
-  const view = await getSaldos(house.slug, year);
+  const years = await getShownYears(house.slug);
+  const view = await getSaldos(house.slug, pickYear(yearParam, todayInMadrid(), years));
 
   return (
     <SaldosBoard
       houseSlug={house.slug}
       houseName={house.name}
-      currentYear={currentYear}
+      years={years}
       view={view}
       personId={typeof person === 'string' ? person : null}
     />

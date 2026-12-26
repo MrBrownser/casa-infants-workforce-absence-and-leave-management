@@ -17,6 +17,7 @@ import {
   AP_KINDS,
   AP_KIND_LABELS,
   MAX_REQUEST_MINUTES,
+  apDateWindow,
   checkNewAp,
   remainingFor,
   type ApKind,
@@ -125,6 +126,7 @@ export function ApForm({
   const row = rows.find((r) => r.person.id === personId);
   const rest = row ? remainingFor(row.balances, kind) : null;
   const check = row ? checkNewAp(row.balances, { kind, year, date: parseDateDdMmYyyy(dateText), minutes: requestMinutes(hoursText) }) : null;
+  const dates = apDateWindow(year);
   const blocked = !row || (check?.errors.length ?? 0) > 0;
 
   function prefill(nextPersonId: string, nextKind: ApKind) {
@@ -220,6 +222,9 @@ export function ApForm({
               render={({ field }) => (
                 <DateInput
                   id="ap-date"
+                  label="Dia"
+                  min={dates.first}
+                  max={dates.last}
                   data-autofocus={initialRow ? true : undefined}
                   value={field.value}
                   onChange={field.onChange}

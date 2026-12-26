@@ -1,7 +1,7 @@
 // Dev seed with FICTIONAL people only (GDPR: never seed real staff). The names
 // come from the list the product owner validated for SPEC-002; PDG and PSI are
 // shared by both Houses. Writes through the people store, so every row passes
-// the app's seat rules. Safe to re-run: people and APs are each added only when none exist.
+// the app's seat rules. Safe to re-run: people, APs and vacations are each added only when none exist.
 import { config } from 'dotenv';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client';
@@ -10,6 +10,8 @@ import type { ApKind } from '../src/lib/balances';
 import type { HouseSlug } from '../src/lib/houses';
 import type { OpeningBalances } from '../src/lib/rules';
 import { createAp } from '../src/server/aps-store';
+import type { VacationStatus } from '../src/lib/vacations';
+import { createVacation } from '../src/server/vacations-store';
 import { addPerson, deactivatePerson, saveOpeningBalances } from '../src/server/people-store';
 
 config({ path: ['.env.local', '.env'], quiet: true });
@@ -123,9 +125,38 @@ async function seedAps() {
   console.log(`Seeded ${APS.length} fictional APs.`);
 }
 
+type SeedVacation = { fullName: string; startsOn: IsoDate; endsOn: IsoDate; status: VacationStatus };
+
+// 2027 vacations (SPEC-006), fictional. Paulo Freire: the two night educators
+// coincide in August (incompatible), the ER and the ECS in July; Montse Molina
+// Prat has a period shorter than a week. The shared Pedagoga shows in both Houses.
+const VACATIONS: readonly SeedVacation[] = [
+  { fullName: 'David Valls Medina', startsOn: '2027-08-02', endsOn: '2027-08-22', status: 'accepted' },
+  { fullName: 'Cristina Pascual Duran', startsOn: '2027-08-16', endsOn: '2027-08-29', status: 'requested' },
+  { fullName: 'Carla Ribas Solé', startsOn: '2027-07-05', endsOn: '2027-07-18', status: 'requested' },
+  { fullName: 'Mireia Santos Rovira', startsOn: '2027-07-12', endsOn: '2027-07-25', status: 'requested' },
+  { fullName: 'Montse Molina Prat', startsOn: '2027-03-22', endsOn: '2027-03-25', status: 'requested' },
+  { fullName: 'Meritxell Torres Vila', startsOn: '2027-06-07', endsOn: '2027-06-20', status: 'accepted' },
+  { fullName: 'Laia Vidal Mas', startsOn: '2027-09-06', endsOn: '2027-09-19', status: 'requested' },
+];
+
+async function seedVacations() {
+  if ((await db.vacationPeriod.count()) > 0) {
+    console.log('Vacations skipped: vacations already exist.');
+    return;
+  }
+  for (const { fullName, ...period } of VACATIONS) {
+    const person = await db.person.findFirst({ where: { fullName }, select: { id: true } });
+    if (!person) throw new Error(`Seed person ${fullName} is missing.`);
+    await createVacation(db, { personId: person.id, year: 2027, ...period });
+  }
+  console.log(`Seeded ${VACATIONS.length} fictional vacation periods.`);
+}
+
 async function main() {
   await seedPeople();
   await seedAps();
+  await seedVacations();
 }
 
 main()

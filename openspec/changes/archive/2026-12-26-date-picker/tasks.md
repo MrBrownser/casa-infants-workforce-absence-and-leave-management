@@ -1,0 +1,3 @@
+- [x] 1.1 `MonthCalendar` and `DateInput` with the calendar, with tests
+- [x] 1.2 `NativeSelect` with its own arrow
+- [x] 1.3 Check on an emulated phone and on desktop
