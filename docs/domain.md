@@ -160,7 +160,7 @@ person).
   **(open)** FASI's exact formula). Code: `defaultVacationDays` in `src/lib/rules.ts`; the director
   can overwrite the opening balances of each person and year on the Equip page.
 - **AA** ("any anterior"): days carried over from last year, written "10AA" in the spreadsheet.
-  **(open)** Until when they can be used and how they are split.
+  Usable until **31 January of the next year** (director, #7).
 
 ### FASI's period rule
 - Periods of **at least 7 natural days**, never loose days.
@@ -181,8 +181,8 @@ person).
 - The **AA days are one extra block outside this rule** (confirmed by the product owner, like
   the spreadsheet's "10AA").
 - Days that the blocks cannot cover (loose days) are taken as **APs** instead.
-- **(open)** How the rule applies to prorated entitlements, and what happens when fewer than
-  7 days are left.
+- Prorated entitlements and leftovers (director, #7): full weeks first, at least 7 days each, and the
+  last period takes 10 days or whatever completes the entitlement.
 - The forms offer shortcuts: 1, 2 or 3 weeks, and "la resta (N dies)" for the remainder block.
 - **(open)** FPOL32 §4 says blocks of 7 days apply "si es volen fraccionar en més de dos
   períodes": with two periods, any split of at least 7 days might be allowed (for example
@@ -198,19 +198,17 @@ person).
   coincide. Accepted vacations are green and do not move in the calendar. AA days can be used until
   31 January of the next year. Requests arrive by email and are agreed in a meeting. After closing,
   changes go through Direcció de Persones two months ahead.
-- In **January**, House by House, the director enters what each person asks for that year,
+- **(next)** Locking the plan. In **January**, House by House, the director enters what each person asks for that year,
   resolves conflicts, and **locks the plan: it is fixed for the whole year**. FPOL32 §4: the
   vacation calendar closes on **15 February** (the director mentioned 1 February; FPOL32 is the
-  reference). So Vacances must be in production, with the team entered, by early January.
+  reference). The first version has been on staging since 26 December 2026.
 - A request is **demanada** (waiting for her decision: dashed honey) or **acceptada** (solid).
-- **Conflicts** (both editable per House, **(open)** real rules):
-  - more people off at the same time than allowed (default 2);
-  - two people of the same post off at the same time (for example both night educators).
-  The director said she does not know yet which roles may overlap.
+- **When two people clash** (#7): dialogue first, then rotation, then FPOL32's priorities, which have
+  never been needed.
 - Summer and Christmas concentrate the conflicts; the prototype zooms on them and counts their
   conflict weeks.
-- Helpers in the prototype: accept every request without conflict in one click; suggest the
-  nearest conflict-free dates with the same length; drag a bar to move it.
+- Helpers in the prototype, not built: accept every request without conflict in one click; suggest the
+  nearest conflict-free dates with the same length; drag a bar to move it (never an accepted one, #7).
 - Closing is blocked while requests are pending or someone has more days than entitled.
   Conflicts left when closing are accepted knowingly (warning).
 
@@ -232,41 +230,43 @@ person).
   someone from the other House?
 - Days with more people off than the House limit are flagged. **(open)** Whether a short AP
   (for example 2 h) counts as a person off.
-- FPOL32 §3 lists which posts cannot be absent at the same time (see §13). It answers the open
-  question "which posts may overlap" for El mes and Vacances.
+- FPOL32 §3 lists which posts cannot be absent at the same time (see §13). For Vacances the director's
+  own answers come first (§7); **(open)** whether they also apply to El mes.
 - Other views in the prototype: absences calendar, a per person table (V/A/B per day, like the
   spreadsheet) and an agenda (default on mobile).
 
 ## 9. Public holidays
 
 Catalonia plus Barcelona's local holidays, as in the `FESTIUS` tab. Each holiday has three
-shifts to cover: the night before, the day and the night after. 2026:
+shifts to cover: the night before, the day and the night after.
 
-| Date | Holiday |
-|---|---|
-| 01/01 | Cap d'Any |
-| 06/01 | Reis |
-| 03/04 | Divendres Sant |
-| 06/04 | Dilluns de Pasqua |
-| 01/05 | Festa del Treball |
-| 25/05 | Segona Pasqua (local) |
-| 24/06 | Sant Joan |
-| 15/08 | L'Assumpció |
-| 11/09 | Diada |
-| 24/09 | La Mercè (local) |
-| 12/10 | Festa Nacional d'Espanya |
-| 08/12 | La Puríssima |
-| 25/12 | Nadal |
-| 26/12 | Sant Esteve |
+| Holiday | 2026 | 2027 |
+|---|---|---|
+| Cap d'Any | 01/01 | 01/01 |
+| Reis | 06/01 | 06/01 |
+| Divendres Sant | 03/04 | 26/03 |
+| Dilluns de Pasqua | 06/04 | 29/03 |
+| Festa del Treball | 01/05 | 01/05 |
+| Segona Pasqua (local) | 25/05 | 17/05 |
+| Sant Joan | 24/06 | 24/06 |
+| L'Assumpció | 15/08 | Sunday |
+| Diada | 11/09 | 11/09 |
+| La Mercè (local) | 24/09 | 24/09 |
+| Festa Nacional d'Espanya | 12/10 | 12/10 |
+| Tots Sants | Sunday | 01/11 |
+| Constitució | Sunday | 06/12 |
+| La Puríssima | 08/12 | 08/12 |
+| Nadal | 25/12 | 25/12 |
+| Sant Esteve | 26/12 | Sunday |
 
-**(open)** 2027: take it from the official Generalitat and Barcelona calendars when they are
-published. The holiday rota (who covers each holiday, fairly spread: "3 festius EN, 2 festius
-ET…") is not prototyped yet.
+Both years are coded in `src/lib/holidays.ts` (SPEC-004 warns when an AP falls on one). Each list has
+the 14 days off of the official calendars, as FPOL32 §2 says (12 of Catalonia and 2 local of
+Barcelona). A holiday that falls on a Sunday is not moved, so it is left out (confirmed by the
+product owner for 2026). Sources for 2027: Ordre EMT/52/2026 (DOGC 9637, 1 April 2026) and
+Barcelona's Decret d'Alcaldia of 4 June 2026.
 
-2026 is coded in `src/lib/holidays.ts` (SPEC-004 warns when an AP falls on one). The list has the
-14 days off of the official calendars, as FPOL32 §2 says (12 of Catalonia and 2 local of
-Barcelona). Tots Sants (01/11) and Constitució (06/12) fall on a Sunday in 2026 and are not moved,
-so they are not in it (confirmed by the product owner).
+The holiday rota (who covers each holiday, fairly spread: "3 festius EN, 2 festius ET…") is not
+prototyped yet.
 
 ## 10. Conventions that come from the director
 
@@ -280,6 +280,7 @@ so they are not in it (confirmed by the product owner).
 - Honey (`accent`) means only "waiting for the director's decision": pending requests,
   conflicts, uncovered shifts. Never decoration or success (`DESIGN.md`).
 - Every change can be undone right after it is made ("Desfés").
+- Dates are picked from a calendar; on a phone it opens instead of the keyboard.
 
 ## 11. Screens and specs
 
@@ -301,10 +302,10 @@ leave) belong to the person; rota changes and day notes belong to a House.
 - **GDPR compliance**: research first (retention periods, erasure of personal data when
   required, backups, rights of the people concerned), then a spec. Required before the first
   operational use with real data.
-- **Detailed review of El mes and Vacances** with the director before SPEC-005 and SPEC-006.
-  Priority: Vacances first (needed in January), then El mes, where most of the value is.
-- Open questions from §§3 to 9 (real schedules, conflicts between posts, who covers, holidays
-  of 2027, returned hours).
+- **Vacances, next steps**: her feedback on the first version, then locking the plan before 15 February
+  2027. Joining an AP recuperable to a vacation (FPOL32 §2) is not checked yet.
+- **Detailed review of El mes** with the director before SPEC-005. It is where most of the value is.
+- Open questions from §§3 to 9 (real schedules, two-period splits, who covers, returned hours).
 
 ## 13. FASI instruction FPOL32 (summary)
 

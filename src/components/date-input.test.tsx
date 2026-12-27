@@ -74,4 +74,23 @@ describe('DateInput', () => {
     await userEvent.click(field());
     expect(await screen.findByRole('grid')).toBeInTheDocument();
   });
+
+  it('names the public holidays of the month, on hover too, and lets her pick one', async () => {
+    render(<Harness initial="10/05/2027" />);
+    await openCalendar();
+    const holidays = await screen.findByRole('list', { name: 'Festius del mes' });
+    expect(within(holidays).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['1 Festa del Treball', '17 Segona Pasqua']);
+    const day = screen.getByRole('button', { name: /^dilluns, 17 .*, festiu: Segona Pasqua$/ });
+    await userEvent.hover(day);
+    await waitFor(() => expect(screen.getAllByText('Segona Pasqua', { exact: true }).some((node) => !holidays.contains(node))).toBe(true));
+    await userEvent.click(day);
+    expect(field()).toHaveValue('17/05/2027');
+  });
+
+  it('shows no list in a month without holidays', async () => {
+    render(<Harness initial="10/02/2027" />);
+    await openCalendar();
+    await screen.findByRole('grid', { name: 'febrer 2027' });
+    expect(screen.queryByRole('list', { name: 'Festius del mes' })).not.toBeInTheDocument();
+  });
 });
