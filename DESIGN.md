@@ -58,7 +58,7 @@ Both families are free (Google Fonts, SIL OFL) and are self-hosted through `next
 | `--color-foreground`         | Espresso     | `#2E211B` | All text and headings |
 | `--color-muted-foreground`   | Fang         | `#6F625A` | Secondary text (5.3:1 on Crema) |
 | `--color-border` / `--color-input` | Vora   | `#E7DED2` | Borders, dividers, input outlines |
-| `--color-info` / `--color-info-bg` | Finestra | `#2F5F6E` / `#DDEBEF` (swatch `#A9CBD6`) | Informational alerts |
+| `--color-info` / `--color-info-bg` | Finestra | `#2F5F6E` / `#DDEBEF` (swatch `#A9CBD6`) | Informational alerts, public holidays in the date picker |
 
 ### The honey rule (`--color-accent`, Mel `#E9B44C`)
 

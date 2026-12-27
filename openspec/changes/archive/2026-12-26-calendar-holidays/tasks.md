@@ -1,0 +1,2 @@
+- [x] 1.1 Highlight, tooltip and list in `MonthCalendar`, with tests
+- [x] 1.2 Check on an emulated phone and on desktop
