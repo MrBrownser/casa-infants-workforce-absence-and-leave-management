@@ -55,7 +55,9 @@ describe('Dialog', () => {
     }
     render(<Harness />);
     await userEvent.click(await screen.findByRole('button', { name: 'Obre el formulari' }));
-    expect(await screen.findByRole('dialog', { name: 'Apuntar AP' })).toBeInTheDocument();
+    const dialog = await screen.findByRole('dialog', { name: 'Apuntar AP' });
+    // Base UI moves the focus after opening; an earlier Escape does not reach the dialog.
+    await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement));
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Apuntar AP' })).toBeNull());
     expect(screen.getByRole('dialog', { name: 'Laia Puig' })).toBeInTheDocument();
