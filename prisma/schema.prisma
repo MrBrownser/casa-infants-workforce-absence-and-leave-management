@@ -44,6 +44,8 @@ model Person {
   years     PersonYear[]
   aps       Ap[]
   vacations VacationPeriod[]
+  absences  Absence[]
+  covers    AbsenceCover[]
 
   @@index([houseId])
   @@map("people")
@@ -118,4 +120,50 @@ model VacationPeriod {
 
   @@index([personId, year])
   @@map("vacation_periods")
+}
+
+/// Permits and sick leave share one place in the app.
+enum AbsenceKind {
+  permit
+  sick
+
+  @@map("absence_kind")
+}
+
+/// A permit or a sick leave of a person, both days included; endsOn is null
+/// while nobody knows when they return. It belongs to the person, never to a
+/// House. permitType is a key of src/lib/permits.ts and is only read on
+/// Absències; the migration adds a CHECK that keeps it null on a sick leave,
+/// which holds its dates and nothing else (GDPR Art. 9). Never add a reason or notes.
+model Absence {
+  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  personId       String         @map("person_id") @db.Uuid
+  kind           AbsenceKind
+  permitType     String?        @map("permit_type")
+  startsOn       DateTime       @map("starts_on") @db.Date
+  endsOn         DateTime?      @map("ends_on") @db.Date
+  coverNotNeeded Boolean        @default(false) @map("cover_not_needed")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  person         Person         @relation(fields: [personId], references: [id], onDelete: Cascade)
+  covers         AbsenceCover[]
+
+  @@index([personId])
+  @@map("absences")
+}
+
+/// Who covers a stretch of an absence: a person of the team or a typed name
+/// (a CHECK allows only one). endsOn is null until the absent person returns.
+model AbsenceCover {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  absenceId String    @map("absence_id") @db.Uuid
+  personId  String?   @map("person_id") @db.Uuid
+  name      String?
+  startsOn  DateTime  @map("starts_on") @db.Date
+  endsOn    DateTime? @map("ends_on") @db.Date
+  absence   Absence   @relation(fields: [absenceId], references: [id], onDelete: Cascade)
+  person    Person?   @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@index([absenceId])
+  @@index([personId])
+  @@map("absence_covers")
 }

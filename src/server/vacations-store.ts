@@ -2,6 +2,7 @@
 // `server-only` here so the dev seed can use it; app code goes through
 // src/server/vacances.ts and the Server Functions, which check the director first.
 import { Prisma, type PrismaClient } from '@/generated/prisma/client';
+import type { VacationRange } from '@/lib/absences';
 import { dateToIsoDate, isoDateToDate, type IsoDate } from '@/lib/dates';
 import type { VacationPeriod, VacationStatus } from '@/lib/vacations';
 
@@ -19,6 +20,22 @@ export async function listVacationsOf(db: PrismaClient, personIds: readonly stri
     orderBy: [{ startsOn: 'asc' }, { createdAt: 'asc' }],
   });
   return rows.map(toRecord);
+}
+
+/** Every vacation of these people, whatever its year and status: Absències warns about coincidences. */
+export async function listVacationRangesOf(db: PrismaClient, personIds: readonly string[]): Promise<VacationRange[]> {
+  if (personIds.length === 0) return [];
+  const rows = await db.vacationPeriod.findMany({
+    where: { personId: { in: [...personIds] } },
+    select: { personId: true, startsOn: true, endsOn: true, status: true },
+    orderBy: { startsOn: 'asc' },
+  });
+  return rows.map(({ status, personId, startsOn, endsOn }) => ({
+    personId,
+    startsOn: dateToIsoDate(startsOn),
+    endsOn: dateToIsoDate(endsOn),
+    accepted: status === 'accepted',
+  }));
 }
 
 export async function findVacation(db: PrismaClient, id: string): Promise<VacationPeriod | null> {

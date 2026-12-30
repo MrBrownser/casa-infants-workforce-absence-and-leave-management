@@ -55,6 +55,7 @@ describe('addVacationAction', () => {
     expect(store.createVacation).toHaveBeenCalledWith({}, { personId: ID, year: 2027, startsOn: '2027-08-02', endsOn: '2027-08-15', status: 'requested' });
     expect(revalidatePath).toHaveBeenCalledWith('/[house]/vacances', 'page');
     expect(revalidatePath).toHaveBeenCalledWith('/[house]/saldos', 'page');
+    expect(revalidatePath).toHaveBeenCalledWith('/[house]/absencies', 'page');
   });
 
   it('saves a period that breaks a rule: rules only warn', async () => {

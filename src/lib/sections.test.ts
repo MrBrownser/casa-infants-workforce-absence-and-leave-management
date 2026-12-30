@@ -5,10 +5,11 @@ import { describe, expect, it } from 'vitest';
 import { SECTIONS, firstAvailableSection, sectionHref } from './sections';
 
 describe('SECTIONS', () => {
-  it('lists Saldos, Vacances, El mes and Equip in this order', () => {
+  it('lists Saldos, Vacances, Absències, El mes and Equip in this order', () => {
     expect(SECTIONS.map((s) => [s.segment, s.label])).toEqual([
       ['saldos', 'Saldos'],
       ['vacances', 'Vacances'],
+      ['absencies', 'Absències'],
       ['mes', 'El mes'],
       ['team', 'Equip'],
     ]);

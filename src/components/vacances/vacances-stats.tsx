@@ -14,6 +14,8 @@ function Stat({ label, value, sub, waiting = false }: Readonly<{ label: string; 
 export function VacancesStats({ view }: Readonly<{ view: VacationsView }>) {
   const { pending, coincidenceWeeks, peopleWithDaysLeft } = view;
   const first = view.weeks.find((week) => week.coincidence);
+  // Two people on leave at once is not a coincidence here, but the calendar counts them.
+  const together = view.weeks.some((week) => week.maxOff > 1);
   return (
     <section aria-label="Resum" className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 md:gap-4">
       <Stat
@@ -25,7 +27,7 @@ export function VacancesStats({ view }: Readonly<{ view: VacationsView }>) {
       <Stat
         label="Setmanes amb coincidències"
         value={coincidenceWeeks ? String(coincidenceWeeks) : 'Cap'}
-        sub={first ? `La primera, ${rangeText(first)}` : 'Mai hi ha dues persones fora alhora'}
+        sub={first ? `La primera, ${rangeText(first)}` : together ? 'Ningú fa vacances quan falta algú altre' : 'Mai hi ha dues persones fora alhora'}
         waiting={view.weeks.some((week) => week.coincidence === 'open')}
       />
       <Stat

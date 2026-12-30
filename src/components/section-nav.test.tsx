@@ -27,7 +27,7 @@ describe.each([
     render(<Nav houseSlug="carme-aymerich" />);
     expect(screen.queryByRole('link', { name: /El mes/ })).toBeNull();
     expect(screen.getByText('El mes').closest('[aria-disabled="true"]')).not.toBeNull();
-    expect(screen.getAllByRole('link')).toHaveLength(3);
+    expect(screen.getAllByRole('link')).toHaveLength(4);
   });
 });
 

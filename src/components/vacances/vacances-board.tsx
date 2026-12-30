@@ -153,6 +153,14 @@ export function VacancesBoard({
               <span aria-hidden="true" className="h-3 w-6 rounded-sm border-2 border-dashed border-accent" />
               Demanades, per decidir
             </li>
+            <li className="inline-flex items-center gap-1.5">
+              <span aria-hidden="true" className="h-3 w-6 rounded-sm bg-leave-permit" />
+              Permís
+            </li>
+            <li className="inline-flex items-center gap-1.5">
+              <span aria-hidden="true" className="h-3 w-6 rounded-sm bg-leave-sick" />
+              Baixa
+            </li>
           </ul>
         </div>
 

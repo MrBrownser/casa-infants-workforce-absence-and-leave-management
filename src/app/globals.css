@@ -51,8 +51,8 @@
   --color-leave-sick-foreground: #2F5F6E;
   --color-leave-personal: #E6E2D0;
   --color-leave-personal-foreground: #55583F;
-  --color-leave-training: #E9DDE8;
-  --color-leave-training-foreground: #6B4A67;
+  --color-leave-permit: #E9DDE8;
+  --color-leave-permit-foreground: #6B4A67;
 
   /* ── Borders & inputs ── */
   --color-border: #E7DED2;              /* Vora */
@@ -127,8 +127,8 @@ html[data-theme="dark"] {
   --color-leave-sick-foreground: #A9CBD6;
   --color-leave-personal: #34312A;
   --color-leave-personal-foreground: #C9C6A8;
-  --color-leave-training: #3A2C38;
-  --color-leave-training-foreground: #DCC3D8;
+  --color-leave-permit: #3A2C38;
+  --color-leave-permit-foreground: #DCC3D8;
   --color-border: #3A2F28;
   --color-input: #3A2F28;
   --color-ring: #E07B57;
@@ -167,4 +167,9 @@ html[data-theme="dark"] {
     font-optical-sizing: auto;
     font-variation-settings: "SOFT" 100, "WONK" 0;
   }
+}
+
+/* A leave bar with no known last day fades out at its end. */
+@utility fade-end {
+  mask-image: linear-gradient(90deg, #000 calc(100% - min(3rem, 50%)), transparent);
 }
