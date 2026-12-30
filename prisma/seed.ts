@@ -1,7 +1,7 @@
 // Dev seed with FICTIONAL people only (GDPR: never seed real staff). The names
 // come from the list the product owner validated for SPEC-002; PDG and PSI are
 // shared by both Houses. Writes through the people store, so every row passes
-// the app's seat rules. Safe to re-run: people, APs and vacations are each added only when none exist.
+// the app's seat rules. Safe to re-run: people, APs, vacations and absences are each added only when none exist.
 import { config } from 'dotenv';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../src/generated/prisma/client';
@@ -10,7 +10,9 @@ import type { ApKind } from '../src/lib/balances';
 import type { HouseSlug } from '../src/lib/houses';
 import type { OpeningBalances } from '../src/lib/rules';
 import { createAp } from '../src/server/aps-store';
+import type { Cover } from '../src/lib/absences';
 import type { VacationStatus } from '../src/lib/vacations';
+import { createAbsence } from '../src/server/absences-store';
 import { createVacation } from '../src/server/vacations-store';
 import { addPerson, deactivatePerson, saveOpeningBalances } from '../src/server/people-store';
 
@@ -153,10 +155,64 @@ async function seedVacations() {
   console.log(`Seeded ${VACATIONS.length} fictional vacation periods.`);
 }
 
+type SeedAbsence = {
+  fullName: string;
+  /** Null: a sick leave. */
+  permitType: string | null;
+  startsOn: IsoDate;
+  endsOn: IsoDate | null;
+  covers?: (Omit<Cover, 'personId'> & { coveredBy?: string })[];
+};
+
+// 2027 permits and sick leave, fictional. Paulo Freire: a wedding covered only
+// until 16 May, and a sick leave with no last day covered by a substitute.
+const ABSENCES: readonly SeedAbsence[] = [
+  {
+    fullName: 'Roger Beltrán Camps',
+    permitType: 'marriage',
+    startsOn: '2027-05-10',
+    endsOn: '2027-05-24',
+    covers: [{ coveredBy: 'Pol Jiménez Alcover', name: null, startsOn: '2027-05-10', endsOn: '2027-05-16' }],
+  },
+  {
+    fullName: 'Montse Molina Prat',
+    permitType: null,
+    startsOn: '2026-12-21',
+    endsOn: null,
+    covers: [{ name: 'Júlia R.', startsOn: '2026-12-21', endsOn: null }],
+  },
+  { fullName: 'Marc Sánchez Riera', permitType: 'move', startsOn: '2027-02-11', endsOn: '2027-02-12' },
+];
+
+async function seedAbsences() {
+  if ((await db.absence.count()) > 0) {
+    console.log('Absences skipped: absences already exist.');
+    return;
+  }
+  const idOf = async (fullName: string) => {
+    const person = await db.person.findFirst({ where: { fullName }, select: { id: true } });
+    if (!person) throw new Error(`Seed person ${fullName} is missing.`);
+    return person.id;
+  };
+  for (const { fullName, permitType, startsOn, endsOn, covers = [] } of ABSENCES) {
+    await createAbsence(db, {
+      personId: await idOf(fullName),
+      kind: permitType ? 'permit' : 'sick',
+      permitType,
+      startsOn,
+      endsOn,
+      coverNotNeeded: false,
+      covers: await Promise.all(covers.map(async ({ coveredBy, ...cover }) => ({ ...cover, personId: coveredBy ? await idOf(coveredBy) : null }))),
+    });
+  }
+  console.log(`Seeded ${ABSENCES.length} fictional absences.`);
+}
+
 async function main() {
   await seedPeople();
   await seedAps();
   await seedVacations();
+  await seedAbsences();
 }
 
 main()

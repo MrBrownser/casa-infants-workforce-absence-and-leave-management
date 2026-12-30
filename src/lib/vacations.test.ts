@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { AwayRecord } from './absence-kinds';
 import type { PersonRecord } from './team';
 import { areIncompatible, buildVacationsView, checkPeriod, formatLength, ruleNotices, type VacationPeriod, type VacationStatus } from './vacations';
 
@@ -16,8 +17,8 @@ const people = [
   person('Altra', 'er', { house: 'carme-aymerich' }),
   person('Antiga', 'tfm', { active: false }),
 ];
-const view = (periods: VacationPeriod[], openings = new Map()) =>
-  buildVacationsView({ house: 'paulo-freire', year: 2027, people, openings, periods });
+const view = (periods: VacationPeriod[], openings = new Map(), absences: AwayRecord[] = []) =>
+  buildVacationsView({ house: 'paulo-freire', year: 2027, people, openings, periods, absences, today: '2027-04-12' });
 const rowOf = (v: ReturnType<typeof view>, id: string) => v.rows.find((r) => r.person.id === id)!;
 
 describe('areIncompatible', () => {
@@ -127,4 +128,47 @@ describe('checkPeriod', () => {
 
 it('formatLength', () => {
   expect([1, 7, 10, 14].map(formatLength)).toEqual(['1 dia', '1 setmana (7 dies)', '10 dies', '2 setmanes (14 dies)']);
+});
+
+describe('permits and sick leave', () => {
+  const away = (personId: string, kind: AwayRecord['kind'], startsOn: string, endsOn: string | null): AwayRecord => ({ id: `${personId}-${kind}`, personId, kind, startsOn, endsOn });
+
+  it('warns on a vacation that coincides with an absence, saying which kind', () => {
+    const v = view([period('Nit2', '2027-05-17', '2027-05-23')], undefined, [away('Nit1', 'permit', '2027-05-10', '2027-05-24'), away('Referent', 'sick', '2027-05-20', '2027-05-21')]);
+    expect(rowOf(v, 'Nit2').periods[0].coincidences).toEqual([
+      'Coincideix amb Nit1 (Educadora de nit), permís del 17/05 al 23/05: aquests llocs no haurien de coincidir.',
+      'Coincideix amb Referent (Educadora referent), baixa del 20/05 al 21/05.',
+    ]);
+  });
+
+  it("warns when the person's own absence falls on the vacation", () => {
+    const v = view([period('Nit1', '2027-05-17', '2027-05-23')], undefined, [away('Nit1', 'permit', '2027-05-10', '2027-05-18')]);
+    expect(rowOf(v, 'Nit1').periods[0].coincidences).toEqual(['Aquests dies ja té permís del 17/05 al 18/05.']);
+    expect(v.coincidenceWeeks).toBe(0);
+  });
+
+  it('counts an absence with no last day up to 30 days after today', () => {
+    const sick = [away('Nit1', 'sick', '2027-04-05', null)];
+    const near = view([period('Referent', '2027-05-10', '2027-05-16')], undefined, sick);
+    expect(rowOf(near, 'Referent').periods[0].coincidences).toEqual(['Coincideix amb Nit1 (Educadora de nit), baixa des del 10/05.']);
+    const far = view([period('Referent', '2027-08-02', '2027-08-15')], undefined, sick);
+    expect(rowOf(far, 'Referent').periods[0].coincidences).toEqual([]);
+  });
+
+  it('counts absences in the people off each week; a coincidence needs someone on vacation', () => {
+    const absences = [away('Nit1', 'permit', '2027-05-10', '2027-05-16'), away('Referent', 'sick', '2027-05-10', '2027-05-16')];
+    const week = (v: ReturnType<typeof view>) => v.weeks.find((w) => w.startsOn === '2027-05-10');
+    expect(week(view([], undefined, absences))).toMatchObject({ maxOff: 2, coincidence: null });
+    expect(week(view([period('Pedagoga', '2027-05-10', '2027-05-16')], undefined, absences))).toMatchObject({ maxOff: 3, coincidence: 'open' });
+    expect(week(view([period('Pedagoga', '2027-05-10', '2027-05-16', 'accepted')], undefined, absences))).toMatchObject({ coincidence: 'decided' });
+  });
+
+  it('never passes on the type of a permit', () => {
+    const permit = { ...away('Nit1', 'permit', '2027-05-10', '2027-05-24'), permitType: 'marriage' };
+    expect(JSON.stringify(view([period('Nit2', '2027-05-17', '2027-05-23')], undefined, [permit]))).not.toMatch(/marriage|permitType/);
+  });
+
+  it('leaves the vacation days as they were', () => {
+    expect(rowOf(view([], undefined, [away('Nit1', 'permit', '2027-05-10', '2027-05-24')]), 'Nit1')).toMatchObject({ requestedDays: 0, leftDays: 31 });
+  });
 });

@@ -39,6 +39,14 @@ and asked for a calendar to pick dates (`date-picker`).
 
 To ask her: may two periods split freely (12 + 19)? Today it saves without a warning.
 
+## Absències (permits and sick leave)
+
+December 2026. She needs to record permits now. The product owner chose option A (the
+list) of `absencies.html` and built it without waiting for her answer.
+
+To ask her: does FASI give more days than the list in `docs/domain.md` §6, are types missing, and do
+some posts never need cover?
+
 ## Still to show
 
 - El mes (printable monthly rota and absences).

@@ -22,6 +22,8 @@ const view = buildVacationsView({
   people: [night(DAVID, 'David Valls', 1), night(CRISTINA, 'Cristina Pascual', 2)],
   openings: new Map(),
   periods: [accepted, requested],
+  absences: [{ id: 'a1', personId: DAVID, kind: 'permit', startsOn: '2027-05-10', endsOn: '2027-05-24' }],
+  today: '2027-04-12',
 });
 const card = (name: string) => screen.getByRole('heading', { level: 3, name }).closest('li')!;
 
@@ -37,6 +39,11 @@ it('shows the totals and the warning on both people, in words', () => {
   expect(summary).toHaveTextContent('La primera, del 09/08 al 15/08');
   expect(card('David Valls')).toHaveTextContent('Coincideix amb Cristina Pascual (Educadora de nit) del 09/08 al 15/08: aquests llocs no haurien de coincidir.');
   expect(card('Cristina Pascual')).toHaveTextContent('14 de 31 dies · en queden 17');
+});
+
+it('shows permits in the calendar, by kind only and without opening a form', () => {
+  expect(screen.getByRole('img', { name: 'David Valls, permís del 10/05 al 24/05' })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /permís/ })).toBeNull();
 });
 
 it('records a request that coincides with someone, and can undo it', async () => {

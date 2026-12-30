@@ -88,9 +88,13 @@ Error crimson sits close to terracotta, so **errors always carry an icon and tex
 | Vacances          | `#D3E4CD`    | `#35562F` | `#5E7F5A` |
 | Baixa             | `#DDEBEF`    | `#2F5F6E` | `#5E95A6` |
 | Assumptes propis  | `#E6E2D0`    | `#55583F` | `#8C8A63` |
-| Formació          | `#E9DDE8`    | `#6B4A67` | `#8E6A8A` |
+| Permís            | `#E9DDE8`    | `#6B4A67` | `#8E6A8A` |
 
 Vacances are green, not terracotta: the director reads red as "rejected" (#7).
+
+Permits (tokens `leave-permit`) are always labelled "Permís"; their type is shown only on Absències. The mauve was first meant for "Formació", which gets its own colour if it is ever built.
+
+Days nobody covers wait for a decision, so they are dashed honey; days someone covers are solid `secondary`. A bar with no known last day fades out.
 
 Status is shown by **texture, not badges**: approved = solid bar; pending = dashed honey outline with a dot; cancelled/past = reduced opacity. Sick leave is shown only as "Baixa", **never with a diagnosis or reason** (health data, GDPR Art. 9).
 

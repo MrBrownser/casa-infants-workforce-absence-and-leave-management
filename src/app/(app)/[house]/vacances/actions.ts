@@ -28,10 +28,11 @@ async function belongsHere(house: HouseSlug, personId: string): Promise<boolean>
   return person !== null && belongsTo(person, house);
 }
 
-/** Saldos shows the accepted days too; both Houses show shared people. */
+/** Saldos shows the accepted days, and Absències warns about them; both Houses show shared people. */
 function revalidate() {
   revalidatePath('/[house]/vacances', 'page');
   revalidatePath('/[house]/saldos', 'page');
+  revalidatePath('/[house]/absencies', 'page');
 }
 
 /** A new request, or "Desfés" after a delete. */

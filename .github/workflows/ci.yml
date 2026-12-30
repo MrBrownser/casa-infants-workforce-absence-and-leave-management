@@ -106,7 +106,7 @@ jobs:
           age-keygen -o "$RUNNER_TEMP/key.txt"
           file="$(BACKUP_DATABASE_URL="$SOURCE_URL" BACKUP_AGE_RECIPIENT="$(age-keygen -y "$RUNNER_TEMP/key.txt")" scripts/backup/backup.sh "$RUNNER_TEMP")"
           RESTORE_DATABASE_URL="$TARGET_URL" AGE_IDENTITY_FILE="$RUNNER_TEMP/key.txt" scripts/backup/restore.sh "$file"
-          q="SELECT (SELECT count(*) FROM people), (SELECT count(*) FROM person_years), (SELECT count(*) FROM aps), (SELECT count(*) FROM vacation_periods), (SELECT count(*) FROM _prisma_migrations), (SELECT bool_and(relrowsecurity) FROM pg_class WHERE relname IN ('houses', 'people', 'person_years', 'aps', 'vacation_periods', '_prisma_migrations'))"
+          q="SELECT (SELECT count(*) FROM people), (SELECT count(*) FROM person_years), (SELECT count(*) FROM aps), (SELECT count(*) FROM vacation_periods), (SELECT count(*) FROM absences), (SELECT count(*) FROM absence_covers), (SELECT count(*) FROM _prisma_migrations), (SELECT bool_and(relrowsecurity) FROM pg_class WHERE relname IN ('houses', 'people', 'person_years', 'aps', 'vacation_periods', 'absences', 'absence_covers', '_prisma_migrations'))"
           source="$("$PG_BIN/psql" "$SOURCE_URL" -Atc "$q")"
           target="$("$PG_BIN/psql" "$TARGET_URL" -Atc "$q")"
           echo "source: $source / target: $target"

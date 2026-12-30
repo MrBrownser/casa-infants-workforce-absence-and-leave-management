@@ -2,6 +2,7 @@
 // Vacation periods of one year (SPEC-006): coincidences between people, FASI's
 // period rules and the Vacances view. Pure functions shared by the page and the
 // form. Rules only warn: the director decides (her request, December 2026).
+import { countAbsence, openRangeText, overlapOf, sharedAbsenceText, type AwayRecord, type CountedAbsence } from './absence-kinds';
 import { apDateWindow } from './balances';
 import { addDays, daysBetween, formatDateDdMmYyyy, weekdayOf, type IsoDate } from './dates';
 import type { HouseSlug } from './houses';
@@ -46,18 +47,8 @@ export function formatLength(days: number): string {
   return `${weeks} ${weeks === 1 ? 'setmana' : 'setmanes'} (${formatDays(days)})`;
 }
 
-const ddMm = (date: IsoDate) => formatDateDdMmYyyy(date).slice(0, 5);
-
 /** "del 01/08 al 14/08", "el 01/08": dates inside a sentence. */
-export function rangeText({ startsOn, endsOn }: Range): string {
-  return startsOn === endsOn ? `el ${ddMm(startsOn)}` : `del ${ddMm(startsOn)} al ${ddMm(endsOn)}`;
-}
-
-function overlapOf(a: Range, b: Range): Range | null {
-  const startsOn = a.startsOn > b.startsOn ? a.startsOn : b.startsOn;
-  const endsOn = a.endsOn < b.endsOn ? a.endsOn : b.endsOn;
-  return startsOn <= endsOn ? { startsOn, endsOn } : null;
-}
+export const rangeText: (range: Range) => string = openRangeText;
 
 /**
  * Posts of one House that should not be on vacation at once (director's answer
@@ -81,6 +72,8 @@ export type VacationPerson = {
   entitledDays: number;
   carriedDays: number;
   periods: VacationPeriod[];
+  /** Permits and sick leave; without the type of a permit. */
+  absences: CountedAbsence[];
 };
 
 /** FASI's period rules for all the periods of a person. The AA days allow one extra block. */
@@ -107,22 +100,29 @@ export function ruleNotices(periods: readonly Range[], { entitledDays, carriedDa
   return notices;
 }
 
-/** Everyone else off during `range`, incompatible posts first. */
+/** The person's own absences during `range`, then everyone else off, incompatible posts first. */
 export function coincidences(people: readonly VacationPerson[], personId: string, range: Range): string[] {
   const own = people.find((p) => p.person.id === personId);
+  const ownAbsences = (own?.absences ?? []).flatMap((absence) => sharedAbsenceText(absence, range) ?? []);
   const incompatible: string[] = [];
   const others: string[] = [];
   for (const other of people) {
     if (other.person.id === personId) continue;
-    for (const period of other.periods) {
+    const periods = other.periods.flatMap((period) => {
       const overlap = overlapOf(range, period);
-      if (!overlap) continue;
-      const text = `Coincideix amb ${other.person.fullName} (${other.postLabel}) ${rangeText(overlap)}`;
+      return overlap ? [` ${openRangeText(overlap)}`] : [];
+    });
+    const absences = other.absences.flatMap((absence) => {
+      const shared = sharedAbsenceText(absence, range);
+      return shared ? [`, ${shared}`] : [];
+    });
+    for (const dates of [...periods, ...absences]) {
+      const text = `Coincideix amb ${other.person.fullName} (${other.postLabel})${dates}`;
       if (own && areIncompatible(own.roleCode, other.roleCode)) incompatible.push(`${text}: aquests llocs no haurien de coincidir.`);
       else others.push(`${text}.`);
     }
   }
-  return [...incompatible, ...others];
+  return [...ownAbsences.map((text) => `Aquests dies ja té ${text}.`), ...incompatible, ...others];
 }
 
 export type PeriodCheck = { error: string | null; notices: string[]; summary: string | null };
@@ -184,13 +184,16 @@ function buildWeeks(year: number, rows: readonly VacationRow[]): VacationWeek[] 
     const names = new Set<string>();
     for (let i = 0; i < 7; i += 1) {
       const day = addDays(monday, i);
+      const isOn = (range: Range) => range.startsOn <= day && day <= range.endsOn;
       const off = rows.flatMap((row) => {
-        const periods = row.periods.filter((p) => p.startsOn <= day && day <= p.endsOn);
-        return periods.length > 0 ? [{ name: row.person.fullName, requested: periods.some((p) => p.status === 'requested') }] : [];
+        const periods = row.periods.filter(isOn);
+        if (periods.length === 0 && !row.absences.some(isOn)) return [];
+        return [{ name: row.person.fullName, onVacation: periods.length > 0, requested: periods.some((p) => p.status === 'requested') }];
       });
       off.forEach(({ name }) => names.add(name));
       week.maxOff = Math.max(week.maxOff, off.length);
-      if (off.length > 1 && week.coincidence !== 'open') week.coincidence = off.some((o) => o.requested) ? 'open' : 'decided';
+      // Absences alone are not for Vacances to decide: someone has to be on vacation.
+      if (off.length > 1 && off.some((o) => o.onVacation) && week.coincidence !== 'open') week.coincidence = off.some((o) => o.requested) ? 'open' : 'decided';
     }
     weeks.push({ ...week, names: [...names] });
   }
@@ -204,7 +207,10 @@ export function buildVacationsView(input: {
   people: readonly PersonRecord[];
   openings: ReadonlyMap<string, OpeningBalances>;
   periods: readonly VacationPeriod[];
+  absences: readonly AwayRecord[];
+  today: IsoDate;
 }): VacationsView {
+  const { first, last } = vacationWindow(input.year);
   const people: VacationPerson[] = input.people
     .filter((p) => p.active && belongsTo(p, input.house))
     .sort((a, b) => a.fullName.localeCompare(b.fullName, 'ca'))
@@ -218,6 +224,11 @@ export function buildVacationsView(input: {
         entitledDays: opening.vacationDays + opening.carriedDays,
         carriedDays: opening.carriedDays,
         periods: input.periods.filter((p) => p.personId === person.id).sort((a, b) => a.startsOn.localeCompare(b.startsOn)),
+        absences: input.absences
+          .filter((a) => a.personId === person.id)
+          .map((a) => countAbsence(a, input.today))
+          .filter((a) => overlapOf(a, { startsOn: first, endsOn: last }))
+          .sort((a, b) => a.startsOn.localeCompare(b.startsOn)),
       };
     });
   const rows = people.map((own): VacationRow => {

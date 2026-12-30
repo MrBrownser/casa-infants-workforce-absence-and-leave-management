@@ -1,6 +1,7 @@
 import { Plus, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { addDays, daysBetween, type IsoDate } from '@/lib/dates';
+import { ABSENCE_KIND_LABELS, openRangeText } from '@/lib/absence-kinds';
 import { cn } from '@/lib/utils';
 import {
   VACATION_STATUS_LABELS,
@@ -105,6 +106,27 @@ export function VacancesCalendar({
           </div>
           {view.rows.map((row) => (
             <div key={row.person.id} className="relative h-14 border-b border-border last:border-0">
+              {row.absences.map((absence) => {
+                const kind = ABSENCE_KIND_LABELS[absence.kind];
+                const text = `${row.person.fullName}, ${kind.toLowerCase()} ${openRangeText(absence.open ? { ...absence, endsOn: null } : absence)}`;
+                return (
+                  <span
+                    key={absence.id}
+                    role="img"
+                    aria-label={text}
+                    title={text}
+                    style={place(absence.startsOn, absence.endsOn)}
+                    className={cn(
+                      'absolute inset-y-2 flex items-center overflow-hidden whitespace-nowrap rounded-md px-1 text-[0.75rem] font-semibold',
+                      absence.kind === 'sick' ? 'bg-leave-sick text-leave-sick-foreground' : 'bg-leave-permit text-leave-permit-foreground',
+                      absence.open && 'fade-end',
+                    )}
+                  >
+                    {/* A shorter bar would cut the word; its colour is in the legend. */}
+                    {daysBetween(absence.startsOn, absence.endsOn) >= 20 && <span className="truncate">{kind}</span>}
+                  </span>
+                );
+              })}
               {row.periods.map((period) => {
                 const label = `${row.person.fullName}, ${rangeText(period)}, ${formatDays(period.days)}, ${VACATION_STATUS_LABELS[period.status]}`;
                 return (

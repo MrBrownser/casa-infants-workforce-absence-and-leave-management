@@ -2,13 +2,13 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { CalendarDays, Scale, Sun, Users } from 'lucide-react';
+import { CalendarDays, CalendarOff, Scale, Sun, Users } from 'lucide-react';
 import type { HouseSlug } from '@/lib/houses';
 import { SECTIONS, sectionHref } from '@/lib/sections';
 import { cn } from '@/lib/utils';
 
 // Same icons as the prototypes (public/prototypes/shared/ui.js).
-const ICONS = { saldos: Scale, vacances: Sun, mes: CalendarDays, team: Users } as const;
+const ICONS = { saldos: Scale, vacances: Sun, absencies: CalendarOff, mes: CalendarDays, team: Users } as const;
 
 function iconOf(segment: string) {
   return ICONS[segment as keyof typeof ICONS] ?? Users;

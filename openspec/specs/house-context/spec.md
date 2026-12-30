@@ -2,9 +2,7 @@
 
 ## Purpose
 The two Houses and how the app is scoped to one at a time: the House in the URL, the switcher, the last visited House and the product sections.
-
 ## Requirements
-
 ### Requirement: Available Houses
 The system SHALL contain exactly two Houses, Paulo Freire (slug `paulo-freire`) and Carme Aymerich (slug `carme-aymerich`), present in every environment without manual data entry.
 
@@ -83,11 +81,11 @@ Only signed-in users whose Clerk public metadata has `role` equal to `director` 
 - **THEN** it stops with a redirect to `/no-access` without reading or writing House data
 
 ### Requirement: Product sections
-House-scoped navigation SHALL list, in this order, the sections Saldos (`saldos`), Vacances (`vacances`), El mes (`mes`) and Equip (`team`), in the top bar on desktop and in the bottom tab bar on mobile. A section whose screens are not built yet MUST be shown as not available ("aviat") and MUST NOT be a link. Making a section available MUST only require changing its definition and adding its route.
+House-scoped navigation SHALL list, in this order, the sections Saldos (`saldos`), Vacances (`vacances`), Absències (`absencies`), El mes (`mes`) and Equip (`team`), in the top bar on desktop and in the bottom tab bar on mobile. A section whose screens are not built yet MUST be shown as not available ("aviat") and MUST NOT be a link. Making a section available MUST only require changing its definition and adding its route.
 
 #### Scenario: Sections in this release
 - **WHEN** the director opens any page of Paulo Freire
-- **THEN** the navigation shows Saldos as a link to `/paulo-freire/saldos`, Vacances as a link to `/paulo-freire/vacances`, El mes marked "aviat" and not clickable, and Equip as a link to `/paulo-freire/team`
+- **THEN** the navigation shows Saldos as a link to `/paulo-freire/saldos`, Vacances as a link to `/paulo-freire/vacances`, Absències as a link to `/paulo-freire/absencies`, El mes marked "aviat" and not clickable, and Equip as a link to `/paulo-freire/team`
 
 #### Scenario: Unavailable section URL
 - **WHEN** the director opens `/paulo-freire/mes` before El mes is available
@@ -121,3 +119,4 @@ The application SHALL NOT offer self sign-up: the public pages MUST NOT show a s
 #### Scenario: Sign-up URL
 - **WHEN** a visitor opens `/sign-up`
 - **THEN** the application does not render a sign-up form
+
