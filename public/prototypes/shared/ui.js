@@ -163,6 +163,7 @@ PROTO.currentHouse = () => {
 PROTO.SECTIONS = [
   { key: 'saldos', label: 'Saldos', href: 'saldos.html', icon: 'scale' },
   { key: 'vacances', label: 'Vacances 2027', href: 'vacances.html', icon: 'sun' },
+  { key: 'absencies', label: 'Absències', href: 'absencies.html', icon: 'calendar-off' },
   { key: 'mes', label: 'El mes', href: 'mes.html', icon: 'calendar-days' },
 ];
 

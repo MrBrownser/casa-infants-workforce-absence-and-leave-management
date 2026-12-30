@@ -81,6 +81,7 @@ still runs on the newer schema. Then fix forward with a PR.
 
   `pg_dump` must be at least the server's Postgres major version (`PG_BIN` points at another
   client). Only schema `public` is dumped: our tables, their data, RLS and `_prisma_migrations`.
+- Something deleted in the app, such as a sick leave, stays in the encrypted dumps for up to 30 days.
 
 ## Restore
 

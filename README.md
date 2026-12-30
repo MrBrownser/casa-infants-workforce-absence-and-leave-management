@@ -3,7 +3,7 @@
 A web app to manage time off, absences and leave for the Casa d'Infants team.
 
 > Status: Houses, the final navigation and the Equip page (people per post, opening balances)
-> are in place. Saldos (SPEC-004) and a first version of Vacances (SPEC-006) are built; El mes is next (SPEC-005). The UI is in
+> are in place. Saldos (SPEC-004), a first version of Vacances (SPEC-006) and Absències (permits and sick leave) are built; El mes is next (SPEC-005). The UI is in
 > Catalan; code is in English.
 
 ## Stack
@@ -123,7 +123,7 @@ npm run db:studio     # browse data
    It drops everything; the dev database only holds fictional data.
 2. Seed fictional people and APs (dev only): `ALLOW_DEV_SEED=1 npx prisma db seed` (20 people, 3 inactive, 15 APs of
    2026). Re-running adds nothing once people (or APs) exist. After pulling SPEC-004 (`saldos`) run
-   `npm run db:migrate` and the seed again: it adds the APs. The seed refuses to run without
+   `npm run db:migrate` and the seed again: it adds the APs. The same goes for the vacations and absences. The seed refuses to run without
    `ALLOW_DEV_SEED=1`; set it on the command line only, never in `.env.local`, so a database
    URL pointed at staging by mistake cannot get fictional people.
 3. In the Clerk dashboard, open your user → **Metadata** → **Public** and set:

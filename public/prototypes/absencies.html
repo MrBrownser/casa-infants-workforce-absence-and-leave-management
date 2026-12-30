@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="ca">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Absències · Casa d'Infants (prototip)</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="assets/casa-plastelina-256.webp" />
+  <link rel="stylesheet" href="shared/fonts.css" />
+  <script src="shared/theme.js"></script>
+  <script src="vendor/tailwindcss-browser-4.1.11.js"></script>
+  <script src="vendor/lucide-0.469.0.min.js"></script>
+  <script src="shared/data.js"></script>
+  <script src="shared/absences.js"></script>
+  <script src="shared/ui.js"></script>
+  <style>
+    /* Colours of the app today: vacations are green since the director's review (#7).
+       Permits borrow the mauve of "Formació", which no screen uses yet. */
+    :root { --vac: #D3E4CD; --vac-ink: #35562F; --permit: #E9DDE8; --permit-ink: #6B4A67; --sick: #DDEBEF; --sick-ink: #2F5F6E; }
+    .k-permit { background: var(--permit); color: var(--permit-ink); }
+    .k-sick { background: var(--sick); color: var(--sick-ink); }
+    .k-vac { background: var(--vac); color: var(--vac-ink); }
+    .k-vac-pending { border: 2px dashed #E9B44C; background: #FFFCF7; color: #2E211B; }
+    .k-cover { background: #E6E2D0; color: #55583F; }
+    .k-gap { border: 2px dashed #E9B44C; background: rgb(233 180 76 / .14); color: #3A2A06; }
+    /* Nobody knows the last day yet: the bar fades out. */
+    .is-open { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body class="min-h-dvh pb-24 md:pb-10">
+  <div id="shell-top"></div>
+
+  <main x-data="absences()" x-cloak class="max-w-[1280px] mx-auto px-4 md:px-6 pt-5 md:pt-6">
+
+    <!-- Only in the prototype: the two options to compare -->
+    <div class="rounded-xl bg-secondary/60 px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-x-4 gap-y-2">
+      <p class="text-[0.875rem] flex-1"><b class="font-semibold">Prototip amb dues opcions.</b> Tenen les mateixes dades: canvia d'una a l'altra i digues-nos quina t'aniria millor.</p>
+      <div class="segmented self-start" role="group" aria-label="Opció">
+        <button :aria-pressed="option === 'a'" @click="setOption('a')">A · Llista</button>
+        <button :aria-pressed="option === 'b'" @click="setOption('b')">B · Calendari</button>
+      </div>
+    </div>
+
+    <div class="flex flex-col md:flex-row md:items-end gap-4 md:gap-6 mt-7">
+      <div class="flex-1 min-w-0">
+        <p class="eyebrow" x-text="house.name"></p>
+        <h1 class="text-[1.875rem] tracking-[-0.015em] mt-1">Absències</h1>
+        <p class="text-muted-foreground mt-1.5 max-w-prose">Permisos i baixes de l'equip. El que apuntes ja queda aprovat, i t'avisem dels dies que falta cobrir.</p>
+      </div>
+      <button class="btn btn-primary self-start md:self-auto" @click="openNew()"><span x-icon="'plus'"></span>Apunta una absència</button>
+    </div>
+
+    <!-- What waits for a decision: the same in both options -->
+    <section x-show="toCover.length" aria-labelledby="to-cover" class="card rounded-xl border-l-4 border-l-accent mt-6 p-4 md:p-5">
+      <h2 id="to-cover" class="text-xl">Falta decidir qui cobreix</h2>
+      <ul class="mt-2 divide-y divide-border">
+        <template x-for="g in toCover" :key="g.a.id + g.from">
+          <li class="py-3 last:pb-0 flex flex-col sm:flex-row sm:items-center gap-x-4 gap-y-2">
+            <p class="flex-1 min-w-0">
+              <span class="font-semibold" x-text="person(g.a.person).name"></span>
+              <span class="text-muted-foreground" x-text="` · ${person(g.a.person).role}`"></span>
+              <span class="block num text-[0.875rem]" x-text="gapText(g)"></span>
+            </p>
+            <button class="btn btn-secondary btn-sm max-sm:h-11 self-start sm:self-auto" @click="openCover(g)" :aria-label="`Tria qui cobreix ${person(g.a.person).name}, ${gapText(g)}`">Tria qui cobreix</button>
+          </li>
+        </template>
+      </ul>
+    </section>
+
+    <!-- ═════════ Option A: list ═════════ -->
+    <div x-show="option === 'a'" class="mt-8 space-y-8">
+      <template x-for="group in groups" :key="group.key">
+        <section :aria-labelledby="`g-${group.key}`">
+          <h2 class="text-xl mb-3" :id="`g-${group.key}`" x-text="group.label"></h2>
+          <p x-show="!group.items.length" class="text-[0.875rem] text-muted-foreground" x-text="group.empty"></p>
+          <ul class="grid gap-3">
+            <template x-for="a in group.items" :key="a.id">
+              <li>
+                <button @click="openEdit(a)" class="card rounded-xl w-full text-left p-4 md:px-5 grid md:grid-cols-[250px_1fr_auto] gap-x-6 gap-y-3 items-center cursor-pointer hover:bg-hover transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <span class="min-w-0">
+                    <span class="block font-semibold leading-tight" x-text="person(a.person).name"></span>
+                    <span class="block text-[0.8125rem] text-muted-foreground" x-text="person(a.person).role"></span>
+                  </span>
+                  <span class="min-w-0">
+                    <span class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                      <span class="rounded-md px-2 py-0.5 text-[0.8125rem] font-semibold" :class="kindClass(a)" x-text="kindLabel(a)"></span>
+                      <span class="font-medium num" x-text="datesText(a)"></span>
+                      <span class="text-[0.8125rem] text-muted-foreground num" x-text="lengthText(a)"></span>
+                    </span>
+                    <span x-show="a.kind === 'permit'" class="block text-[0.8125rem] text-muted-foreground mt-1" x-text="typeOf(a)?.label"></span>
+                    <!-- Who covers, drawn over the days of the absence -->
+                    <span x-show="!a.noCover && (a.cover.length || gaps(a).length)" class="flex gap-1 mt-2.5 h-8" :class="!a.to && 'is-open'">
+                      <template x-for="s in strip(a)" :key="s.from">
+                        <span class="rounded-md px-2 text-[0.75rem] font-semibold num grid items-center overflow-hidden" :class="s.gap ? 'k-gap' : 'k-cover'" :style="`flex:${s.days} 1 0;min-width:0`" :title="s.title"><span class="truncate" x-text="s.label"></span></span>
+                      </template>
+                    </span>
+                    <span x-show="a.noCover" class="block text-[0.8125rem] text-muted-foreground mt-1.5">No cal cobrir-ho</span>
+                  </span>
+                  <span class="hidden md:block text-muted-foreground" x-icon="'chevron-right'"></span>
+                </button>
+              </li>
+            </template>
+          </ul>
+        </section>
+      </template>
+    </div>
+
+    <!-- ═════════ Option B: calendar ═════════ -->
+    <div x-show="option === 'b'" class="mt-8">
+      <div class="flex flex-col lg:flex-row lg:items-center gap-3 mb-3">
+        <h2 class="text-xl num" x-text="windowLabel"></h2>
+        <div class="flex gap-2">
+          <button class="btn btn-outline btn-sm max-sm:h-11" @click="moveWindow(-1)" :disabled="winStart <= 0" aria-label="Mes anterior"><span x-icon="'chevron-left'"></span></button>
+          <button class="btn btn-outline btn-sm max-sm:h-11" @click="winStart = 3">Avui</button>
+          <button class="btn btn-outline btn-sm max-sm:h-11" @click="moveWindow(1)" :disabled="winStart >= 9" aria-label="Mes següent"><span x-icon="'chevron-right'"></span></button>
+        </div>
+        <ul aria-label="Llegenda" class="lg:ml-auto flex flex-wrap gap-x-4 gap-y-1.5 text-[0.8125rem] text-muted-foreground">
+          <template x-for="l in legend" :key="l.label"><li class="inline-flex items-center gap-1.5"><span class="w-6 h-3 rounded-sm" :class="l.cls"></span><span x-text="l.label"></span></li></template>
+        </ul>
+      </div>
+      <div class="card overflow-x-auto" x-ref="track">
+        <div class="grid grid-cols-[132px_1fr] md:grid-cols-[230px_1fr] min-w-[860px]">
+          <div class="sticky left-0 z-10 bg-card border-r border-border">
+            <div class="h-14 border-b border-border"></div>
+            <template x-for="p in people" :key="p.id">
+              <div class="h-16 border-b border-border last:border-0 px-3 md:px-4 flex items-center gap-2">
+                <div class="min-w-0 flex-1">
+                  <p class="text-[0.875rem] font-semibold leading-tight truncate" x-text="p.name"></p>
+                  <p class="text-[0.75rem] text-muted-foreground leading-tight truncate" x-text="p.role"></p>
+                </div>
+                <button class="size-8 rounded-md hidden md:grid place-items-center text-muted-foreground hover:bg-hover hover:text-foreground cursor-pointer" @click="openNew(p.id)" :aria-label="`Apunta una absència de ${p.name}`"><span x-icon="'plus'"></span></button>
+              </div>
+            </template>
+          </div>
+          <div class="relative overflow-hidden">
+            <template x-for="w in ticks" :key="w.iso">
+              <div class="absolute inset-y-0 border-l border-border/70" :style="`left:${w.left}%`"></div>
+            </template>
+            <div class="h-14 border-b border-border relative">
+              <template x-for="m in monthHeads" :key="m.name"><span class="absolute top-1.5 px-2 text-[0.8125rem] font-medium" :style="`left:${m.left}%`" x-text="m.name"></span></template>
+              <template x-for="w in ticks" :key="'t' + w.iso"><span class="absolute bottom-1 px-1 text-[0.75rem] num text-muted-foreground" :style="`left:${w.left}%`" x-text="w.label"></span></template>
+            </div>
+            <div x-show="todayPos !== null" class="absolute bottom-0 top-14 w-0.5 bg-primary/60 z-[1]" :style="`left:${todayPos}%`"></div>
+            <template x-for="p in people" :key="'r' + p.id">
+              <div class="h-16 border-b border-border last:border-0 relative">
+                <template x-for="b in barsOf(p)" :key="b.key">
+                  <button class="absolute top-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md" :class="[b.a ? 'cursor-pointer' : 'cursor-default', b.open && 'is-open']" :style="`left:calc(${b.left}% + 1px);width:calc(${b.width}% - 2px)`" @click="b.a && openEdit(b.a)" :title="b.title" :aria-label="b.title" :tabindex="b.a ? 0 : -1">
+                    <span class="rounded-md px-2 text-[0.75rem] font-semibold num flex items-center overflow-hidden whitespace-nowrap" :class="[b.cls, b.strip.length ? 'h-7' : 'h-12']" ><span class="truncate" x-show="b.width > 4" x-text="b.label"></span></span>
+                    <span x-show="b.strip.length" class="flex gap-0.5 mt-1 h-4">
+                      <template x-for="s in b.strip" :key="s.from"><span class="rounded-sm text-[0.6875rem] leading-4 px-1 font-semibold truncate" :class="s.gap ? 'k-gap !leading-3' : 'k-cover'" :style="`flex:${s.days} 1 0;min-width:0`" x-text="s.gap ? '' : s.label"></span></template>
+                    </span>
+                  </button>
+                </template>
+              </div>
+            </template>
+          </div>
+        </div>
+      </div>
+      <p class="text-[0.8125rem] text-muted-foreground mt-2">Sota cada absència hi ha qui la cobreix. Fes-hi clic per canviar-la.</p>
+    </div>
+
+    <p class="text-[0.8125rem] text-muted-foreground mt-8 flex flex-wrap items-center gap-x-3 gap-y-1">
+      <span class="inline-flex items-center gap-1.5"><span x-icon="'flask-conical'"></span><span class="num" x-text="`Dades inventades, com si avui fos el ${fmtDate(TODAY)}. Els canvis només es guarden en aquest navegador.`"></span></span>
+      <button class="underline underline-offset-2 hover:text-foreground cursor-pointer" @click="reset()">Torna a les dades d'exemple</button>
+    </p>
+
+    <!-- ═════════ Form: the same in both options ═════════ -->
+    <div x-show="panel.open" class="fixed inset-0 z-40" @keydown.escape.window="panel.open = false" role="dialog" aria-modal="true" aria-labelledby="panel-title">
+      <div x-show="panel.open" x-transition.opacity.duration.200ms class="absolute inset-0 bg-foreground/30" @click="panel.open = false"></div>
+      <aside x-show="panel.open"
+             x-transition:enter="transition ease-out duration-250" x-transition:enter-start="translate-y-full md:translate-y-0 md:translate-x-full" x-transition:enter-end="translate-y-0 md:translate-x-0"
+             class="absolute bottom-0 inset-x-0 max-h-[92dvh] rounded-t-2xl md:rounded-none md:inset-y-0 md:left-auto md:right-0 md:max-h-none md:w-[500px] bg-card shadow-sheet flex flex-col">
+        <div class="px-5 pt-5 pb-4 border-b border-border flex items-start gap-3">
+          <div class="flex-1 min-w-0">
+            <h2 id="panel-title" class="text-xl" x-text="panel.id ? person(d.person)?.name : 'Apunta una absència'"></h2>
+            <p class="text-[0.8125rem] text-muted-foreground" x-show="panel.id" x-text="`${person(d.person)?.role} · ${d.kind === 'sick' ? 'Baixa' : 'Permís'}`"></p>
+          </div>
+          <button class="btn btn-ghost btn-icon -mr-2 -mt-1" @click="panel.open = false" aria-label="Tanca"><span x-icon="'x'"></span></button>
+        </div>
+
+        <div class="overflow-y-auto px-5 py-5 space-y-5 flex-1" x-ref="body">
+          <div x-show="!panel.id" class="grid grid-cols-2 gap-2">
+            <label class="choice"><input type="radio" name="kind" value="permit" x-model="d.kind" /><span><span class="block font-semibold">Permís</span><span class="block text-[0.8125rem] text-muted-foreground">Casament, mudança…</span></span></label>
+            <label class="choice"><input type="radio" name="kind" value="sick" x-model="d.kind" /><span><span class="block font-semibold">Baixa</span><span class="block text-[0.8125rem] text-muted-foreground">Només les dates</span></span></label>
+          </div>
+
+          <div x-show="!panel.id">
+            <label class="label" for="f-person">Persona</label>
+            <select id="f-person" class="input" x-model="d.person">
+              <option value="" disabled>Tria una persona</option>
+              <template x-for="p in people" :key="p.id"><option :value="p.id" x-text="p.name" :selected="p.id === d.person"></option></template>
+            </select>
+          </div>
+
+          <div x-show="d.kind === 'permit'">
+            <label class="label" for="f-type">Tipus de permís</label>
+            <select id="f-type" class="input" x-model="d.type" @change="proposeEnd()">
+              <option value="" disabled>Tria el tipus</option>
+              <template x-for="t in TYPES" :key="t.key"><option :value="t.key" x-text="t.label" :selected="t.key === d.type"></option></template>
+            </select>
+            <p class="hint" x-show="typeOf(d)" x-text="typeOf(d)?.hint"></p>
+            <p class="hint flex gap-1.5"><span x-icon="'eye-off'" class="mt-0.5"></span><span>El tipus només el veus tu. A la resta de llocs hi surt «Permís».</span></p>
+          </div>
+
+          <p x-show="d.kind === 'sick'" class="flex gap-2 text-[0.875rem] rounded-lg bg-info-bg text-info p-3"><span x-icon="'shield-check'" class="mt-0.5"></span><span>Apunta només les dates. No escriguis enlloc el motiu ni el diagnòstic.</span></p>
+
+          <div x-show="d.kind === 'permit' && d.type === 'marriage'">
+            <label class="label" for="f-reg">Data del registre <span class="font-normal text-muted-foreground">(opcional)</span></label>
+            <div x-data="dateInput(() => d.registered, (v) => (d.registered = v))">
+              <input id="f-reg" class="input num" inputmode="numeric" placeholder="dd/mm/aaaa" autocomplete="off" maxlength="10" :value="text" @input="onInput($event)" />
+            </div>
+            <p class="hint">Serveix per avisar-te si el permís surt de l'any. No la guardem.</p>
+          </div>
+
+          <div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="label" for="f-from">Primer dia</label>
+                <div class="relative" x-data="dateInput(() => d.from, (v) => { d.from = v; proposeEnd(); })">
+                  <input id="f-from" class="input num pr-10" inputmode="numeric" placeholder="dd/mm/aaaa" autocomplete="off" maxlength="10" :value="text" @input="onInput($event)" />
+                  <button type="button" class="absolute right-1 top-1 size-8 grid place-items-center rounded-md text-muted-foreground hover:bg-hover cursor-pointer" @click="openPicker()" aria-label="Obre el calendari"><span x-icon="'calendar'"></span></button>
+                  <input type="date" x-ref="native" class="absolute left-0 bottom-0 w-full h-0 opacity-0 pointer-events-none" tabindex="-1" aria-hidden="true" :value="iso()" @change="pick($event.target.value)" />
+                </div>
+              </div>
+              <div x-show="!d.openEnd">
+                <label class="label" for="f-to">Últim dia</label>
+                <div class="relative" x-data="dateInput(() => d.to, (v) => { d.to = v; d.autoEnd = false; })">
+                  <input id="f-to" class="input num pr-10" inputmode="numeric" placeholder="dd/mm/aaaa" autocomplete="off" maxlength="10" :value="text" @input="onInput($event)" :aria-invalid="!!check.error" />
+                  <button type="button" class="absolute right-1 top-1 size-8 grid place-items-center rounded-md text-muted-foreground hover:bg-hover cursor-pointer" @click="openPicker()" aria-label="Obre el calendari"><span x-icon="'calendar'"></span></button>
+                  <input type="date" x-ref="native" class="absolute left-0 bottom-0 w-full h-0 opacity-0 pointer-events-none" tabindex="-1" aria-hidden="true" :min="d.from" :value="iso()" @change="pick($event.target.value)" />
+                </div>
+              </div>
+            </div>
+            <div x-show="choices.length && !d.openEnd" class="flex flex-wrap gap-1.5 mt-2" role="group" aria-label="Durada des del primer dia">
+              <template x-for="c in choices" :key="c.label"><button type="button" class="btn btn-sm btn-outline num" :disabled="!d.from" @click="d.to = endFor(d.from, c.n, typeOf(d).unit)" x-text="c.label"></button></template>
+            </div>
+            <label class="flex items-center gap-2 mt-3 min-h-8 text-[0.875rem] cursor-pointer"><input type="checkbox" class="accent-primary size-4" x-model="d.openEnd" @change="toggleOpen()" />Encara no se sap quan torna</label>
+          </div>
+
+          <div class="space-y-2" aria-live="polite">
+            <template x-if="check.error"><p class="flex gap-2 text-[0.875rem] rounded-lg bg-error-bg text-error p-3"><span x-icon="'circle-alert'" class="mt-0.5"></span><span x-text="check.error"></span></p></template>
+            <template x-for="w in check.warnings" :key="w"><p class="flex gap-2 text-[0.875rem] rounded-lg bg-warning-bg p-3"><span x-icon="'triangle-alert'" class="mt-0.5 text-warning"></span><span x-text="w"></span></p></template>
+            <template x-if="check.summary"><p class="flex gap-2 text-[0.875rem] rounded-lg bg-success-bg p-3"><span x-icon="'circle-check'" class="mt-0.5 text-success"></span><span x-text="check.summary"></span></p></template>
+          </div>
+
+          <!-- Who covers, by stretches -->
+          <fieldset x-ref="cover" class="border-t border-border pt-5">
+            <legend class="sr-only">Qui cobreix</legend>
+            <h3 class="text-[1rem]">Qui cobreix <span class="font-normal text-muted-foreground">(opcional)</span></h3>
+            <div x-show="!d.noCover" class="mt-3 space-y-3">
+              <template x-for="(c, i) in d.cover" :key="c.id">
+                <div class="rounded-xl border border-border bg-background/50 p-3">
+                  <div class="flex gap-2">
+                    <select class="input" x-model="c.pick" :aria-label="`Qui cobreix, tram ${i + 1}`" :id="`c-who-${i}`">
+                      <option value="" disabled>Tria qui</option>
+                      <template x-for="p in coverers" :key="p.id"><option :value="p.id" x-text="p.role === 'Corretorn' ? `${p.name} (corretorn)` : p.name" :selected="p.id === c.pick"></option></template>
+                      <option value="other" :selected="c.pick === 'other'">Algú de fora de l'equip…</option>
+                    </select>
+                    <button type="button" class="btn btn-ghost btn-icon shrink-0" @click="d.cover.splice(i, 1)" :aria-label="`Treu el tram ${i + 1}`"><span x-icon="'trash-2'"></span></button>
+                  </div>
+                  <input x-show="c.pick === 'other'" class="input mt-2" x-model="c.name" placeholder="Nom de la persona" :aria-label="`Nom de qui cobreix, tram ${i + 1}`" />
+                  <div class="flex items-center gap-2 mt-2">
+                    <div class="flex-1" x-data="dateInput(() => c.from, (v) => (c.from = v))"><input class="input num" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" :value="text" @input="onInput($event)" :aria-label="`Primer dia, tram ${i + 1}`" /></div>
+                    <span class="text-muted-foreground text-[0.875rem]">al</span>
+                    <div class="flex-1" x-data="dateInput(() => c.to, (v) => (c.to = v))"><input class="input num" inputmode="numeric" :placeholder="d.openEnd ? 'fins que torni' : 'dd/mm/aaaa'" maxlength="10" :value="text" @input="onInput($event)" :aria-label="`Últim dia, tram ${i + 1}`" /></div>
+                  </div>
+                  <template x-for="w in coverWarnings(c)" :key="w"><p class="flex gap-1.5 text-[0.8125rem] mt-2"><span x-icon="'triangle-alert'" class="mt-0.5 text-warning"></span><span x-text="w"></span></p></template>
+                </div>
+              </template>
+              <template x-for="g in draftGaps" :key="g.from">
+                <button type="button" class="k-gap w-full rounded-xl px-3 py-2.5 flex items-center gap-2 text-left text-[0.875rem] cursor-pointer" @click="addCover(g)">
+                  <span class="flex-1 num"><b class="font-semibold">Falta cobrir</b> <span x-text="span(g)"></span></span><span class="font-semibold inline-flex items-center gap-1"><span x-icon="'plus'"></span>Tria qui</span>
+                </button>
+              </template>
+              <p x-show="d.from && d.cover.length && !draftGaps.length" class="flex gap-2 text-[0.875rem]"><span x-icon="'circle-check'" class="mt-0.5 text-success"></span>Tots els dies estan coberts.</p>
+            </div>
+            <label class="flex items-center gap-2 mt-3 min-h-8 text-[0.875rem] cursor-pointer"><input type="checkbox" class="accent-primary size-4" x-model="d.noCover" />No cal cobrir-ho</label>
+          </fieldset>
+
+          <div x-show="person(d.person) && d.from" class="rounded-xl bg-secondary/60 p-3 text-[0.875rem]">
+            <p class="font-semibold">Al full del mes hi sortirà</p>
+            <p class="num mt-0.5" x-text="sharedText"></p>
+          </div>
+        </div>
+
+        <div class="px-5 py-4 border-t border-border flex flex-col-reverse sm:flex-row gap-2 bg-background/50">
+          <button x-show="panel.id" class="btn btn-destructive sm:mr-auto" @click="remove()"><span x-icon="'trash-2'"></span>Esborra</button>
+          <button x-show="!panel.id" class="btn btn-outline sm:ml-auto" @click="panel.open = false">Cancel·la</button>
+          <button class="btn btn-primary" :disabled="!valid" @click="save()" x-text="panel.id ? 'Desa els canvis' : 'Apunta-la'"></button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Toast -->
+    <div x-show="toast" x-transition.opacity.duration.200ms role="status" class="fixed z-50 left-1/2 -translate-x-1/2 bottom-36 md:bottom-8 w-[calc(100%-2rem)] max-w-md">
+      <div class="flex items-center gap-3 rounded-xl bg-foreground text-background px-4 py-3 shadow-sheet">
+        <span x-icon="'circle-check'" class="text-[#B9D3B4]"></span>
+        <p class="flex-1 text-[0.875rem]" x-text="toast?.text"></p>
+        <button class="text-[0.875rem] font-semibold underline underline-offset-2 cursor-pointer" @click="undo()">Desfés</button>
+      </div>
+    </div>
+
+    <!-- Questions for the director -->
+    <div class="fixed z-30 right-4 bottom-20 md:bottom-6" x-data="{ open: false }">
+      <div x-show="open" x-transition class="card absolute bottom-14 right-0 w-[min(23rem,calc(100vw-2rem))] p-5 max-h-[70dvh] overflow-y-auto">
+        <p class="eyebrow">Per a la directora</p>
+        <h2 class="text-xl mt-1">Què en penses?</h2>
+        <ol class="list-decimal pl-5 mt-3 space-y-2 text-[0.875rem]">
+          <li>Amb quina opció t'aclareixes millor, la llista (A) o el calendari (B)?</li>
+          <li>Apuntar qui cobreix per dies et serveix, o és massa feina?</li>
+          <li>Hi ha llocs que no cal cobrir mai?</li>
+          <li>Hi falta algun tipus de permís? Els dies són els que doneu vosaltres?</li>
+          <li>Com comptes els dies laborables de qui treballa de nit o en cap de setmana?</li>
+        </ol>
+        <p class="text-[0.8125rem] text-muted-foreground mt-3">Apunta-ho com vulguis: ens ho comentes després.</p>
+      </div>
+      <button class="btn btn-secondary rounded-full shadow-clay max-sm:size-12 max-sm:px-0" @click="open = !open" :aria-expanded="open" aria-label="Què en penses?">
+        <span x-icon="open ? 'x' : 'message-circle-question'"></span><span class="hidden sm:inline" x-text="open ? 'Tanca' : 'Què en penses?'"></span>
+      </button>
+    </div>
+  </main>
+
+  <div id="shell-bottom"></div>
+
+  <script>
+    PROTO.renderShell('absencies');
+
+    const KEY = 'casa-infants-absences-2027-v1';
+    const TODAY = PROTO.ABS_TODAY;
+    const { addDays, daysInclusive, fmtDate, fmtShort } = PROTO;
+    const holidays = new Set(PROTO.HOLIDAYS_2027);
+    const WEEKDAYS = ['diumenge', 'dilluns', 'dimarts', 'dimecres', 'dijous', 'divendres', 'dissabte'];
+    const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+    const overlap = (a, b) => {
+      const from = a.from > b.from ? a.from : b.from;
+      const to = !a.to ? b.to : !b.to ? a.to : a.to < b.to ? a.to : b.to;
+      return !to || from <= to ? { from, to } : null;
+    };
+    const isWorking = (iso) => ![0, 6].includes(PROTO.d(iso).getUTCDay()) && !holidays.has(iso);
+    // Posts that should not be away at once (director, #7).
+    const post = (role) => (/nit/.test(role) ? 'EN' : /familiar de matins/.test(role) ? 'TFM' : /familiar de tardes/.test(role) ? 'TFT' : /de tardes/.test(role) ? 'ET' : role);
+    const clash = (a, b) => [['EN', 'EN'], ['TFM', 'TFT'], ['ET', 'TFT']].some(([x, y]) => (post(a) === x && post(b) === y) || (post(a) === y && post(b) === x));
+
+    function seed() {
+      return Object.fromEntries(Object.entries(PROTO.ABSENCES).map(([slug, list]) => [
+        slug, list.map((a) => ({ type: '', noCover: false, ...a, id: PROTO.newId(), cover: a.cover.map((c) => ({ name: '', ...c, id: PROTO.newId() })) })),
+      ]));
+    }
+    function load() {
+      try { const raw = localStorage.getItem(KEY); if (raw) return JSON.parse(raw); } catch (_) { /* fall back */ }
+      return seed();
+    }
+
+    function absences() {
+      const house = PROTO.currentHouse();
+      const people = PROTO.PEOPLE[house.slug].map((p) => ({ id: p.id, name: p.name, role: p.role }));
+      const vacations = people.flatMap((p) => [...(PROTO.PLAN[house.slug].people[p.id]?.r ?? []), ...(PROTO.ABS_EXTRA_VACATIONS[p.id] ?? [])]
+        .map(([from, to, state]) => ({ person: p.id, from, to, state })));
+      const blank = () => ({ kind: 'permit', person: '', type: '', from: '', to: '', openEnd: false, autoEnd: true, registered: '', noCover: false, cover: [] });
+      return {
+        house, people, vacations, TODAY, fmtDate, TYPES: PROTO.PERMIT_TYPES,
+        all: load(),
+        option: location.hash === '#b' ? 'b' : 'a',
+        winStart: 3, // first month shown in the calendar (April)
+        panel: { open: false, id: null },
+        d: blank(),
+        toast: null,
+        legend: [
+          { label: 'Permís', cls: 'k-permit' }, { label: 'Baixa', cls: 'k-sick' }, { label: 'Vacances', cls: 'k-vac' },
+          { label: 'Vacances demanades', cls: 'k-vac-pending' }, { label: 'Qui cobreix', cls: 'k-cover' }, { label: 'Falta cobrir', cls: 'k-gap' },
+        ],
+
+        setOption(o) { this.option = o; history.replaceState(null, '', `#${o}`); },
+        get list() { return this.all[house.slug]; },
+        person(id) { return people.find((p) => p.id === id); },
+        typeOf(a) { return a.kind === 'permit' ? PROTO.PERMIT_TYPES.find((t) => t.key === a.type) : undefined; },
+        kindLabel: (a) => (a.kind === 'sick' ? 'Baixa' : 'Permís'),
+        kindClass: (a) => (a.kind === 'sick' ? 'k-sick' : 'k-permit'),
+
+        // ── Dates in words ──
+        span: ({ from, to }) => (to ? PROTO.fromTo(from, to) : `des del ${fmtShort(from)}`),
+        datesText: (a) => (a.to ? PROTO.fmtRange(a.from, a.to, { year: true }) : `Des del ${fmtDate(a.from)}`),
+        lengthText: (a) => (a.to ? plural(daysInclusive(a.from, a.to), 'dia', 'dies') : 'encara no se sap quan torna'),
+        gapText(g) { return `${this.kindLabel(g.a)}: falta cobrir ${this.span(g)}${g.to ? ` (${plural(daysInclusive(g.from, g.to), 'dia', 'dies')})` : ''}`; },
+
+        // ── Who covers ──
+        coverName(c) { return c.who ? this.person(c.who)?.name : c.name || 'Algú de fora'; },
+        // Stretches of an absence that nobody covers. to: null = until the person is back.
+        gaps(a) {
+          if (a.noCover || !a.from) return [];
+          const out = [];
+          let cursor = a.from;
+          for (const c of [...a.cover].filter((x) => x.from).sort((x, y) => x.from.localeCompare(y.from))) {
+            if (a.to && c.from > a.to) break;
+            if (c.from > cursor) out.push({ from: cursor, to: addDays(c.from, -1) });
+            const next = c.to ? addDays(c.to, 1) : null;
+            if (!next) return out; // covered until the person is back
+            if (next > cursor) cursor = next;
+          }
+          if (!a.to) out.push({ from: cursor, to: null });
+          else if (cursor <= a.to) out.push({ from: cursor, to: a.to });
+          return out;
+        },
+        get toCover() {
+          return this.list.filter((a) => !a.to || a.to >= TODAY)
+            .flatMap((a) => this.gaps(a).filter((g) => !g.to || g.to >= TODAY).map((g) => ({ ...g, a })))
+            .sort((x, y) => x.from.localeCompare(y.from));
+        },
+        // The absence as a row of stretches, each as wide as its days.
+        strip(a, window = null) {
+          const shown = window ? overlap(a, window) : a;
+          if (!shown || a.noCover) return [];
+          const end = shown.to ?? addDays([TODAY, ...a.cover.map((c) => c.to ?? c.from), a.from].sort().at(-1), 21);
+          return [...a.cover.filter((c) => c.from).map((c) => ({ from: c.from, to: c.to, label: this.coverName(c) })), ...this.gaps(a).map((g) => ({ ...g, gap: true, label: 'Falta cobrir' }))]
+            .map((s) => ({ s, o: overlap(s, { from: shown.from, to: end }) })).filter(({ o }) => o)
+            .map(({ s, o }) => ({ ...s, from: o.from, days: daysInclusive(o.from, o.to), title: `${s.label} ${this.span(s)}` }))
+            .sort((x, y) => x.from.localeCompare(y.from));
+        },
+
+        // ── Option A ──
+        get groups() {
+          const by = (f) => this.list.filter(f).sort((a, b) => a.from.localeCompare(b.from));
+          return [
+            { key: 'now', label: 'Ara són fora', empty: 'Avui no hi ha ningú de permís ni de baixa.', items: by((a) => a.from <= TODAY && (!a.to || a.to >= TODAY)) },
+            { key: 'next', label: 'Properament', empty: 'No hi ha res apuntat.', items: by((a) => a.from > TODAY) },
+            { key: 'past', label: 'Acabades', empty: 'Encara no n\'hi ha cap.', items: by((a) => a.to && a.to < TODAY).reverse() },
+          ];
+        },
+
+        // ── Option B: three months at a time ──
+        monthStart: (m) => `${2027 + Math.floor(m / 12)}-${String((m % 12) + 1).padStart(2, '0')}-01`,
+        moveWindow(n) { this.winStart = Math.min(9, Math.max(0, this.winStart + n)); },
+        get win() { return { from: this.monthStart(this.winStart), to: addDays(this.monthStart(this.winStart + 3), -1) }; },
+        get windowLabel() { const n = PROTO.monthName(this.winStart); return `${n[0].toUpperCase()}${n.slice(1)} a ${PROTO.monthName(this.winStart + 2)} 2027`; },
+        at(iso) { return ((daysInclusive(this.win.from, iso) - 1) / daysInclusive(this.win.from, this.win.to)) * 100; },
+        get monthHeads() { return [0, 1, 2].map((i) => { const n = PROTO.monthName(this.winStart + i); return { name: n[0].toUpperCase() + n.slice(1), left: this.at(this.monthStart(this.winStart + i)) }; }); },
+        get ticks() {
+          let iso = this.win.from; const out = [];
+          while (PROTO.d(iso).getUTCDay() !== 1) iso = addDays(iso, 1);
+          for (; iso <= this.win.to; iso = addDays(iso, 7)) out.push({ iso, left: this.at(iso), label: fmtShort(iso) });
+          return out;
+        },
+        get todayPos() { return TODAY >= this.win.from && TODAY <= this.win.to ? this.at(TODAY) : null; },
+        barsOf(p) {
+          const place = (r) => { const o = overlap(r, this.win); if (!o) return null; const to = o.to ?? this.win.to; return { left: this.at(o.from), width: (daysInclusive(o.from, to) / daysInclusive(this.win.from, this.win.to)) * 100 }; };
+          const own = this.list.filter((a) => a.person === p.id).map((a) => ({
+            ...place(a), a, key: a.id, cls: this.kindClass(a), open: !a.to, label: this.kindLabel(a), strip: this.strip(a, this.win),
+            title: `${p.name}: ${this.kindLabel(a).toLowerCase()}, ${this.datesText(a)}${this.typeOf(a) ? `. ${this.typeOf(a).label}` : ''}`,
+          }));
+          const vac = vacations.filter((v) => v.person === p.id).map((v) => ({
+            ...place(v), key: `v${v.from}`, cls: v.state === 'a' ? 'k-vac' : 'k-vac-pending', label: 'Vacances', strip: [], title: `${p.name}: vacances ${v.state === 'a' ? 'acceptades' : 'demanades'}, ${PROTO.fmtRange(v.from, v.to)}`,
+          }));
+          const covering = this.list.flatMap((a) => a.cover.filter((c) => c.who === p.id).map((c) => ({
+            ...place(c), a, key: `c${c.id}`, cls: 'k-cover', label: `Cobreix ${this.person(a.person).name.split(' ')[0]}`, strip: [], title: `${p.name} cobreix ${this.person(a.person).name} ${this.span(c)}`,
+          })));
+          return [...own, ...vac, ...covering].filter((b) => b.width);
+        },
+
+        // ── Days of each type ──
+        endFor(from, n, unit) {
+          if (unit === 'natural') return addDays(from, n - 1);
+          if (unit === 'week') return addDays(from, n * 7 - 1);
+          let day = from;
+          for (let left = n; ; day = addDays(day, 1)) if (isWorking(day) && --left === 0) return day;
+        },
+        count(from, to, unit) {
+          const days = daysInclusive(from, to);
+          if (unit === 'week') return days / 7;
+          if (unit !== 'working') return days;
+          let n = 0;
+          for (let day = from; day <= to; day = addDays(day, 1)) if (isWorking(day)) n++;
+          return n;
+        },
+        // Fills the last day while the director has not typed one herself.
+        proposeEnd() {
+          const t = this.typeOf(this.d);
+          if (this.panel.id || !this.d.from || !this.d.autoEnd || this.d.openEnd) return;
+          this.d.to = t?.days ? this.endFor(this.d.from, t.days, t.unit) : '';
+          this.d.autoEnd = true;
+        },
+        toggleOpen() { if (this.d.openEnd) this.d.to = ''; else { this.d.autoEnd = true; this.proposeEnd(); } },
+        get choices() { return this.typeOf(this.d)?.choices ?? []; },
+
+        // ── Live checks: only impossible dates stop a save ──
+        get check() {
+          const { d } = this, own = this.person(d.person), t = this.typeOf(d), out = { error: '', warnings: [], summary: '' };
+          if (!d.from || (!d.to && !d.openEnd)) return out;
+          if (d.to && d.to < d.from) return { ...out, error: "L'últim dia no pot ser abans del primer." };
+          const range = { from: d.from, to: d.openEnd ? null : d.to };
+          if (t?.days && range.to) {
+            const n = this.count(range.from, range.to, t.unit), max = t.max ?? t.days;
+            const unit = { natural: 'dies naturals', working: 'dies laborables', week: 'setmanes' }[t.unit];
+            const before = this.list.filter((a) => a.id !== this.panel.id && t.key === 'marriage' && a.person === d.person && a.type === t.key && a.to).reduce((s, a) => s + this.count(a.from, a.to, t.unit), 0);
+            if (n + before > max) out.warnings.push(before ? `Ja en té ${before} apuntats: amb aquests en serien ${n + before}, i el permís és de ${max} ${unit}.` : `Són ${String(Math.round(n * 10) / 10).replace('.', ',')} ${unit} i el permís és de ${max}.`);
+            else if (before) out.warnings.push(`Ja en té ${before} apuntats. El permís es fa seguit, si no heu acordat partir-lo.`);
+          }
+          if (t?.key === 'marriage' && d.registered) {
+            const limit = addDays(`${Number(d.registered.slice(0, 4)) + 1}${d.registered.slice(4)}`, 0);
+            if (d.from < d.registered) out.warnings.push(`Comença abans de la data del registre (${fmtDate(d.registered)}).`);
+            if (!range.to || range.to > limit) out.warnings.push(`Passa de l'any des del registre: es pot fer fins al ${fmtDate(limit)}.`);
+          }
+          if (t?.unit === 'working' && own && /nit|cap de setmana|Corretorn/.test(own.role)) out.warnings.push('Els dies laborables estan comptats de dilluns a divendres. Revisa l\'últim dia segons el seu torn.');
+          if (own) out.warnings.push(...this.ownOverlaps(range), ...this.coincidences(range, own));
+          if (range.to) {
+            const n = daysInclusive(range.from, range.to);
+            out.summary = t?.unit === 'working' ? `${plural(this.count(range.from, range.to, 'working'), 'dia laborable', 'dies laborables')}, ${plural(n, 'dia', 'dies')} en total. L'últim dia és ${WEEKDAYS[PROTO.d(range.to).getUTCDay()]}.` : `${plural(n, 'dia', 'dies')}. L'últim dia és ${WEEKDAYS[PROTO.d(range.to).getUTCDay()]}.`;
+          }
+          return out;
+        },
+        others(range, keep) {
+          // With no last day yet, only the next month is worth a warning.
+          const until = range.to ?? addDays(range.from > TODAY ? range.from : TODAY, 30);
+          return [
+            ...this.list.filter((a) => a.id !== this.panel.id).map((a) => ({ ...a, what: this.kindLabel(a).toLowerCase() })),
+            ...vacations.map((v) => ({ ...v, what: 'vacances' })),
+          ].filter(keep).map((x) => ({ x, o: overlap(range, x) })).filter(({ o }) => o && o.from <= until);
+        },
+        ownOverlaps(range) { return this.others(range, (x) => x.person === this.d.person).map(({ x, o }) => `Ja té ${x.what} ${this.span(o)}.`); },
+        coincidences(range, own) {
+          return this.others(range, (x) => x.person !== own.id)
+            .map(({ x, o }) => { const q = this.person(x.person), bad = clash(own.role, q.role); return { bad, text: `Coincideix amb ${q.name} (${q.role.toLowerCase()}), ${x.what} ${this.span(o)}${bad ? ': aquests llocs no haurien de coincidir' : ''}.` }; })
+            .sort((a, b) => b.bad - a.bad).map(({ text }) => text);
+        },
+        coverWarnings(c) {
+          if (!c.from || !this.person(c.pick)) return [];
+          const range = { from: c.from, to: c.to || null }, name = this.person(c.pick).name;
+          const away = this.others(range, (x) => x.person === c.pick).map(({ x, o }) => `${name} també és fora: ${x.what} ${this.span(o)}.`);
+          const busy = this.list.filter((a) => a.id !== this.panel.id).flatMap((a) => a.cover.filter((k) => k.who === c.pick).map((k) => ({ a, o: overlap(range, k) }))).filter(({ o }) => o)
+            .map(({ a, o }) => `${name} ja cobreix ${this.person(a.person).name} ${this.span(o)}.`);
+          return [...away, ...busy];
+        },
+
+        // ── Panel ──
+        get coverers() { return people.filter((p) => p.id !== this.d.person).sort((a, b) => (b.role === 'Corretorn') - (a.role === 'Corretorn')); },
+        get draftGaps() { return !this.d.from || (!this.d.to && !this.d.openEnd) || this.check.error ? [] : this.gaps({ ...this.d, to: this.d.openEnd ? null : this.d.to }); },
+        get sharedText() {
+          const { d } = this, names = d.noCover ? [] : d.cover.filter((c) => c.pick).map((c) => `${c.pick === 'other' ? c.name || 'algú de fora' : this.person(c.pick).name}${c.from ? ` ${this.span({ from: c.from, to: c.to || null })}` : ''}`);
+          return `${this.person(d.person)?.name} · ${this.kindLabel(d)}${names.length ? ` · ho cobreix ${names.join(', ')}` : ''}`;
+        },
+        openNew(personId = '') { this.d = { ...blank(), person: personId }; this.panel = { open: true, id: null }; this.$nextTick(() => { this.$refs.body.scrollTop = 0; }); },
+        openEdit(a) {
+          this.panel = { open: true, id: a.id };
+          this.d = { ...blank(), ...JSON.parse(JSON.stringify(a)), to: a.to ?? '', openEnd: !a.to, autoEnd: false, registered: '' };
+          this.d.cover = this.d.cover.map((c) => ({ ...c, to: c.to ?? '', pick: c.who ?? 'other' }));
+          this.$nextTick(() => { this.$refs.body.scrollTop = 0; });
+        },
+        openCover(g) { this.openEdit(g.a); this.addCover(g); setTimeout(() => this.$refs.cover.scrollIntoView({ block: 'start' }), 60); },
+        addCover(g) { this.d.cover.push({ id: PROTO.newId(), who: null, pick: '', name: '', from: g.from, to: g.to ?? '' }); },
+        get valid() { const { d } = this; return !!d.person && !!d.from && (d.openEnd || !!d.to) && (d.kind === 'sick' || !!d.type) && !this.check.error; },
+        save() {
+          const { d } = this;
+          const a = {
+            id: this.panel.id ?? PROTO.newId(), person: d.person, kind: d.kind, type: d.kind === 'permit' ? d.type : '', from: d.from, to: d.openEnd ? null : d.to, noCover: d.noCover,
+            cover: d.noCover ? [] : d.cover.filter((c) => c.pick && c.from && (c.pick !== 'other' || c.name.trim())).map((c) => ({ id: c.id, who: c.pick === 'other' ? null : c.pick, name: c.pick === 'other' ? c.name.trim() : '', from: c.from, to: c.to || (d.openEnd ? null : d.to) })),
+          };
+          this.commit([...this.list.filter((x) => x.id !== a.id), a], `${this.kindLabel(a)} de ${this.person(a.person).name}: ${this.panel.id ? 'canvis desats' : a.kind === 'sick' ? 'ja està apuntada' : 'ja està apuntat'}.`);
+        },
+        remove() { this.commit(this.list.filter((x) => x.id !== this.panel.id), 'Absència esborrada.'); },
+        commit(next, text) {
+          const before = this.list;
+          this.all[house.slug] = next;
+          this._undo = () => { this.all[house.slug] = before; };
+          this.persist();
+          this.panel.open = false;
+          this.toast = { text };
+          clearTimeout(this._t);
+          this._t = setTimeout(() => (this.toast = null), 6000);
+        },
+        undo() { this._undo?.(); this.persist(); this.toast = null; },
+        persist() { try { localStorage.setItem(KEY, JSON.stringify(this.all)); } catch (_) { /* ignore */ } },
+        reset() { try { localStorage.removeItem(KEY); } catch (_) { /* ignore */ } location.reload(); },
+      };
+    }
+  </script>
+  <script defer src="vendor/alpinejs-3.14.9.min.js"></script>
+</body>
+</html>

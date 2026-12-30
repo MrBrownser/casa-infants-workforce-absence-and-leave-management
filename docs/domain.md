@@ -143,14 +143,44 @@ person).
   holidays or other shifts, communicated with 5 days' notice; hours above it are compensated with
   rest. Neither is recorded in the app yet: the director adjusts the opening surplus on Equip.
 
-## 6. Sick leave ("Baixa")
+## 6. Absences ("Absències"): permits and sick leave
 
-- Health data (GDPR Art. 9): store **only** that it is a "Baixa" and its dates. **Never** a
-  reason, diagnosis or document. The UI reminds the director of this.
-- A sick leave can be **open-ended** ("encara no se sap quan torna") and closed later with its
-  last day.
-- It can name **who covers** it (free text: "el CT", "Substituta: Júlia R."). If nobody does,
-  the rota shows the post as uncovered that day.
+**(built, change `absences`)** The director records them already approved; the app warns and never
+blocks. Rules: `src/lib/absences.ts`.
+
+### Permits ("Permís")
+- A person, a type and dates. **The type is shown only on Absències**: every other page and any
+  printed sheet says "Permís", because a type can reveal family or health matters.
+- Types and days live in one list, `src/lib/permits.ts`. The days only propose a last day and warn:
+
+| Type | Days |
+|---|---|
+| Marriage or registered couple | 15 natural days in a row, within a year of the registration, unless split by agreement |
+| Serious illness, hospitalisation or operation of a relative | 5 working days |
+| Death of a partner, parent or child | 10 working days |
+| Death of another relative up to the second degree | 3 working days, 5 with travel |
+| Moving home | 2 working days |
+| Prenatal exams, public duties | The time needed |
+| Birth, adoption or fostering | 20 weeks, 34 for a single parent |
+
+- Sources: Estatut dels Treballadors arts. 37.3 and 48.4, and art. 38 of the Catalan social action
+  agreement (79002575012007). Working days are Monday to Friday without public holidays.
+- **(assumption)** Working days for moving home: the agreement only says "dos dies".
+- **(open)** For the director: whether FASI gives her a list with more days, whether types are missing,
+  and how working days count for people who work nights or weekends.
+
+### Sick leave ("Baixa")
+- Health data (GDPR Art. 9): store **only** that it is a "Baixa", its dates and who covers. **Never** a
+  reason, diagnosis or document. The form reminds the director of this.
+
+### Both
+- The last day can stay **open** ("encara no se sap quan torna") and be closed later. An open absence
+  counts for coincidences up to 30 days from today.
+- **Who covers** goes by stretches of days, because it is not always the same person: someone of the
+  team or a typed name ("Júlia R."). Days nobody covers are listed first, in honey, unless "No cal
+  cobrir-ho" is ticked. A day also counts as uncovered when whoever covers it is on leave, on an
+  accepted vacation or no longer on the team.
+- They count in the coincidences of Vacances (§7).
 
 ## 7. Vacations
 
@@ -288,6 +318,7 @@ prototyped yet.
 |---|---|---|---|---|
 | Equip | (nothing: names were typed everywhere) | not prototyped | SPEC-003 `prototype-foundation` | Built |
 | Saldos | `V I APS` | `saldos.html` | SPEC-004 `saldos` | Built |
+| Absències | (nothing: new) | `absencies.html` | `absences` | Built (see §6) |
 | El mes | month tabs | `mes.html` | SPEC-005 | Waiting for feedback |
 | Vacances | `VAC` | `vacances.html` | SPEC-006 `vacances-first-version` | First version built (see §7) |
 
