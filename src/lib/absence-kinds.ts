@@ -44,7 +44,7 @@ export function overlapOf(a: OpenRange, b: OpenRange): OpenRange | null {
 }
 
 /** "permís del 17/05 al 23/05", or "baixa des del 12/04" when the overlap runs to a last day nobody knows. */
-export function sharedAbsenceText(absence: CountedAbsence, range: OpenRange): string | null {
+export function sharedAbsenceText(absence: OpenRange & { kind: AbsenceKind; open?: boolean }, range: OpenRange): string | null {
   const overlap = overlapOf(range, absence);
   if (!overlap) return null;
   const unknownEnd = absence.open && overlap.endsOn === absence.endsOn;

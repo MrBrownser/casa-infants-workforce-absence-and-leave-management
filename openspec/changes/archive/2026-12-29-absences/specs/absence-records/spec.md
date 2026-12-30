@@ -82,7 +82,7 @@ The director SHALL be able to say who covers an absence as a list of stretches, 
 - **THEN** nothing is saved and the form asks to choose who covers or remove the stretch
 
 ### Requirement: Uncovered days are flagged
-The Absències page SHALL list first, in honey, every stretch of days of a current or future absence of an active person that nobody covers, with a button to choose who. A stretch that ended before today MUST NOT be listed; it still shows in the absence. A day SHALL count as uncovered when whoever covers it is on leave or on an accepted vacation, or, from today on, has left the team. A requested vacation MUST NOT uncover a day. What was recorded MUST NOT change. An absence with "No cal cobrir-ho" MUST NOT be listed. The block MUST be hidden when nothing is uncovered.
+The Absències page SHALL list first, in honey, every stretch of days of a current or future absence of an active person that nobody covers, with a button to choose who. A stretch that ended before today MUST NOT be listed; it still shows in the absence. A day SHALL count as uncovered when whoever covers it is on leave or on an accepted vacation, or, from today on, has left the team. A leave with no last day MUST uncover every later day. A requested vacation MUST NOT uncover a day. What was recorded MUST NOT change. An absence with "No cal cobrir-ho" MUST NOT be listed. The block MUST be hidden when nothing is uncovered.
 
 #### Scenario: Part of the permit uncovered
 - **WHEN** a permit runs from 10/05/2027 to 24/05/2027 and is covered until 16/05/2027
@@ -91,6 +91,10 @@ The Absències page SHALL list first, in honey, every stretch of days of a curre
 #### Scenario: Whoever covers falls sick
 - **WHEN** Pol Jiménez Alcover covers from 10/05/2027 to 24/05/2027 and gets a sick leave from 12/05/2027 to 14/05/2027
 - **THEN** the page shows "falta cobrir del 12/05 al 14/05 (3 dies)"
+
+#### Scenario: Whoever covers has no return date
+- **WHEN** today is 12/04/2027, Pol Jiménez Alcover has an open sick leave and covers a permit from 10/05/2027 to 24/05/2027
+- **THEN** the page lists the whole stretch, from 10/05 to 24/05, as uncovered
 
 #### Scenario: Whoever covers leaves the team
 - **WHEN** Pol Jiménez Alcover is marked inactive on Equip before a permit they cover

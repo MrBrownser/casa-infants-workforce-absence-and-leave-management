@@ -136,10 +136,8 @@ export function buildAbsencesView(input: {
 
   // Requested vacations may still change, so only accepted ones leave days uncovered.
   const unavailable: Unavailable[] = [
-    ...[...input.absences, ...input.awayElsewhere].map((absence) => {
-      const { startsOn, endsOn } = countAbsence(absence, today);
-      return { personId: absence.personId, startsOn, endsOn, left: false };
-    }),
+    // The real last day, not the 30 days of coincidences: with no return date, nobody can count on them.
+    ...[...input.absences, ...input.awayElsewhere].map(({ personId, startsOn, endsOn }) => ({ personId, startsOn, endsOn, left: false })),
     ...input.vacations.filter((v) => v.accepted).map(({ personId, startsOn, endsOn }) => ({ personId, startsOn, endsOn, left: false })),
     // Nobody records when a person left: what they covered before today stands.
     ...[...new Set(input.absences.flatMap((a) => a.covers.flatMap((c) => (c.personId && !c.active ? c.personId : []))))].map((personId) => ({
@@ -268,16 +266,22 @@ function permitNotices(view: AbsencesView, draft: AbsenceDraft, roleCode: RoleCo
 
 type Away = { personId: string; text: string };
 
-/** Everything recorded on the days of `range`, except the absence being edited. */
-function awayDuring(view: AbsencesView, range: OpenRange, exceptId: string | null): Away[] {
-  const counted = { startsOn: range.startsOn, endsOn: countedEnd(range, view.today) };
+/**
+ * Everything recorded on the days of `range`, except the absence being edited.
+ * For coincidences, anything with no last day counts 30 days (design D5); for
+ * who covers, it has no end, as in `unavailable`.
+ */
+function awayDuring(view: AbsencesView, range: OpenRange, exceptId: string | null, purpose: 'coincidence' | 'cover'): Away[] {
+  const forCover = purpose === 'cover';
+  const counted = forCover ? range : { startsOn: range.startsOn, endsOn: countedEnd(range, view.today) };
+  const textOf = (record: AwayRecord) => sharedAbsenceText(forCover ? record : countAbsence(record, view.today), counted);
   const absences = rowsOf(view).flatMap(({ absence, person }): Away[] => {
     if (absence.id === exceptId || !person.active) return [];
-    const text = sharedAbsenceText(countAbsence(absence, view.today), counted);
+    const text = textOf(absence);
     return text ? [{ personId: absence.personId, text }] : [];
   });
   const elsewhere = view.awayElsewhere.flatMap((record): Away[] => {
-    const text = sharedAbsenceText(countAbsence(record, view.today), counted);
+    const text = textOf(record);
     return text ? [{ personId: record.personId, text }] : [];
   });
   const vacations = view.vacations.flatMap((vacation): Away[] => {
@@ -302,7 +306,7 @@ export function checkAbsence(view: AbsencesView, draft: AbsenceDraft): AbsenceCh
   const notices = draft.kind === 'permit' ? permitNotices(view, draft, own?.roleCode ?? null) : [];
 
   if (own) {
-    const away = awayDuring(view, draft, draft.id);
+    const away = awayDuring(view, draft, draft.id, 'coincidence');
     const incompatible: string[] = [];
     const others: string[] = [];
     for (const { personId, text } of away) {
@@ -316,8 +320,7 @@ export function checkAbsence(view: AbsencesView, draft: AbsenceDraft): AbsenceCh
       if (areIncompatible(own.roleCode, other.roleCode)) incompatible.push(`${line}: aquests llocs no haurien de coincidir.`);
       else others.push(`${line}.`);
     }
-    const counted = { startsOn: draft.startsOn, endsOn: countedEnd(draft, view.today) };
-    const covering = coveredBy(view, draft.personId, counted, draft.id).map((text) => `Cobreix ${text}: caldrà que ho faci algú altre.`);
+    const covering = coveredBy(view, draft.personId, draft, draft.id).map((text) => `Cobreix ${text}: caldrà que ho faci algú altre.`);
     notices.push(...covering, ...incompatible, ...others);
   }
   return { error: null, notices, summary: summaryOf(draft) };
@@ -345,7 +348,7 @@ export function coverNotices(view: AbsencesView, draft: OpenRange & { id: string
   if (view.unavailable.some((u) => u.left && u.personId === personId && overlapOf(u, clipped))) {
     notices.push("Ja no és a l'equip: aquests dies falten per cobrir.");
   }
-  for (const away of awayDuring(view, clipped, draft.id)) {
+  for (const away of awayDuring(view, clipped, draft.id, 'cover')) {
     if (away.personId === personId) notices.push(`També és fora: ${away.text}.`);
   }
   notices.push(...coveredBy(view, personId, clipped, draft.id).map((text) => `Ja cobreix ${text}.`));

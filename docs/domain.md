@@ -175,7 +175,7 @@ blocks. Rules: `src/lib/absences.ts`.
 
 ### Both
 - The last day can stay **open** ("encara no se sap quan torna") and be closed later. An open absence
-  counts for coincidences up to 30 days from today.
+  counts for coincidences up to 30 days from today; what that person covers is uncovered with no such limit.
 - **Who covers** goes by stretches of days, because it is not always the same person: someone of the
   team or a typed name ("Júlia R."). Days nobody covers are listed first, in honey, unless "No cal
   cobrir-ho" is ticked. A day also counts as uncovered when whoever covers it is on leave, on an

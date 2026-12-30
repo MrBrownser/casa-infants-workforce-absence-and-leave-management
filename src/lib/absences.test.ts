@@ -116,6 +116,18 @@ describe('days whoever covers is not there', () => {
     ]);
   });
 
+  it('are uncovered until the end when nobody knows when that person returns', () => {
+    const sick = absence('Corretorn', '2027-04-05', null, { kind: 'sick', permitType: null, coverNotNeeded: true });
+    const v = view([covered('Corretorn'), sick]);
+    expect(uncovered(v)).toEqual([['Tardes', 'falta cobrir del 10/05 al 24/05 (15 dies)']]);
+    // The form gives the reason, also past the 30 days that count for coincidences.
+    expect(coverNotices(v, { id: 'Tardes-2027-05-10', ...WEDDING }, cover('Corretorn', '2027-05-20', '2027-05-24'))).toEqual(['També és fora: baixa del 20/05 al 24/05.']);
+    // And recording that leave warns about it.
+    const draft = { id: null, personId: 'Corretorn', kind: 'sick' as const, permitType: null, registeredOn: null, startsOn: '2027-04-05', endsOn: null };
+    const later = absence('Tardes', '2027-06-07', '2027-06-08', { covers: [cover('Corretorn', '2027-06-07', '2027-06-08')] });
+    expect(checkAbsence(view([later]), draft).notices).toEqual(['Cobreix Tardes del 07/06 al 08/06: caldrà que ho faci algú altre.']);
+  });
+
   it('are uncovered from today on when that person has left the team', () => {
     expect(uncovered(view([covered('Antiga')]))).toEqual([['Tardes', 'falta cobrir del 10/05 al 24/05 (15 dies)']]);
     const started = absence('Tardes', '2027-04-05', '2027-04-20', { covers: [cover('Antiga', '2027-04-05', '2027-04-20')] });

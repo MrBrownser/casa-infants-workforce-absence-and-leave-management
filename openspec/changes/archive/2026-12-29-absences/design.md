@@ -31,7 +31,7 @@ A stretch counts only while whoever covers is there: `standingCovers` takes out 
 A stretch may name any existing person, while the absent person must belong to the House of the route. The form offers only active people of the House and shared posts. *Why:* someone who covered and later moved House or left must not make the absence impossible to edit or undo.
 
 ### D5. Absences without a last day
-They count as uncovered or covered "until back". For coincidences they count up to 30 days after today, or after their first day if later. *Why:* otherwise one open sick leave would warn on every vacation of the year.
+They count as uncovered or covered "until back". For coincidences they count up to 30 days after today, or after their first day if later. *Why:* otherwise one open sick leave would warn on every vacation of the year. This limit is only for coincidences: for who covers, an open absence has no end, because nobody can count on that person until they give a date.
 
 ### D6. The type stays on Absències
 Two queries: the one for Absències loads the type; the one for Vacances selects person, kind and dates only. A test checks that the data sent to Vacances has no type. All pages are director-only today; this keeps the rule true when more roles arrive (SPEC-002).
